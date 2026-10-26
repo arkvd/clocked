@@ -1,0 +1,69 @@
+import express from "express";
+import pg from "pg";
+const app = express();
+const PORT: number = parseInt(process.env.PORT || "3000", 10);
+const { Pool } = pg;
+
+const pool = new Pool({
+  database: "clocked",
+});
+
+type Shift = {
+  shiftDate: Date;
+  shiftType: "fullDay" | "halfDay" | "customDay";
+  shiftHours: number;
+};
+
+type ShiftType = Shift["shiftType"];
+
+const MAX_SHIFT_HOURS = 8;
+
+async function addShift(type: ShiftType, hours: number) {
+  const dateObj: Date = new Date();
+  const text =
+    "insert into shifts(shift_date, shift_type, shift_hours) VALUES($1, $2, $3) returning id";
+  const values = [dateObj, type, hours];
+  const res = await pool.query(text, values);
+  console.log(res.rows);
+}
+
+app.use(express.json());
+app.post("/shifts", async (req, res) => {
+  try {
+    const data = req.body;
+    const intDataHours = parseFloat(data.shiftHours);
+    if (
+      intDataHours > MAX_SHIFT_HOURS ||
+      intDataHours <= 0 ||
+      Number.isNaN(intDataHours)
+    ) {
+      const error: any = new Error("Invalid Hours");
+      error.status = 400;
+      throw error;
+    }
+    await addShift(data.shiftType, data.shiftHours);
+
+    res.json({
+      status: 200,
+      message: "Successfully received",
+    });
+  } catch (e: any) {
+    let status;
+    if (e.code === "23514") status = 400;
+    else if (e.status) status = e.status;
+    else status = 500;
+    res.status(status).json({
+      error: e.message || "Something went wrong",
+    });
+  }
+});
+
+app.get("/shifts", async (_req, res) => {
+  const text = "select * from shifts";
+  const response = await pool.query(text);
+  res.json(response.rows);
+});
+
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});
