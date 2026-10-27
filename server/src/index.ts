@@ -64,6 +64,41 @@ app.get("/shifts", async (_req, res) => {
   res.json(response.rows);
 });
 
+app.get("/shifts/:id", async (req, res) => {
+  const id = req.params.id;
+  const text = "select * from shifts where id=$1";
+  const response = await pool.query(text, [id]);
+  res.json(response);
+});
+
+// TODO: 500 fallback + error middleware
+app.delete("/shifts/:id", async (req, res) => {
+  try {
+    const request = req.params.id;
+    if (!Number.isInteger(Number(request))) {
+      const error: any = new Error("Invalid entry");
+      error.status = 400;
+      throw error;
+    }
+    const text = "delete from shifts where id=$1 returning *";
+    const response = await pool.query(text, [request]);
+    if (response.rowCount == 0) {
+      const error: any = new Error("Not Found");
+      error.status = 404;
+      throw error;
+    }
+    res.json({
+      status: 200,
+      message: `Successfully deleted: Shift ID-${response.rows[0].id}`,
+    });
+  } catch (e: any) {
+    const status = e.status;
+    res.status(status).json({
+      error: e.message || "Something went wrong",
+    });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
