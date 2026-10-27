@@ -99,6 +99,31 @@ app.delete("/shifts/:id", async (req, res) => {
   }
 });
 
+app.put("/shifts/:id", async (req, res) => {
+  try {
+    const id = req.params.id;
+    const body = req.body;
+    const value = [body.shiftType, body.shiftHours, id];
+    const text =
+      "update shifts set shift_type = $1, shift_hours = $2 where id=$3 returning *";
+    const response = await pool.query(text, value);
+    if (response.rowCount == 0) {
+      const error: any = new Error("Not Found");
+      error.status = 404;
+      throw error;
+    }
+    res.json({
+      status: 200,
+      data: response.rows,
+    });
+  } catch (e: any) {
+    const status = e.status;
+    res.status(status).json({
+      error: e.message || "Something went wrong",
+    });
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
