@@ -124,6 +124,53 @@ app.put("/shifts/:id", async (req, res) => {
   }
 });
 
+function incrementMonth(month: string) {
+  const parsedMonth: number = parseInt(month);
+  let nextMonth: number = parsedMonth + 1;
+  if (nextMonth > 12) nextMonth = 1;
+  return nextMonth;
+}
+
+function incrementYear(year: string, period: string, nextMonth: number) {
+  const currentYear = parseInt(year);
+  let nextYear = currentYear;
+  if (parseInt(period ?? "") === 2 && nextMonth === 1)
+    nextYear = currentYear + 1;
+  return nextYear;
+}
+
+app.get("/shifts/period/:period", async (req, res) => {
+  try {
+    const pattern = /^\d{4}-\d{2}-[12]$/;
+    if (!req.params.period.match(pattern)) {
+      throw new Error("invalid input");
+    }
+    const data = req.params.period.split("-");
+    const [year, month, period] = data;
+    const result: number = parseInt(period ?? "");
+    const midPeriod = `${year}-${month}-16`;
+    const nextMonth = incrementMonth(month ?? "");
+    const nextYear = incrementYear(year ?? "", period ?? "", nextMonth);
+    let dateFrom;
+    let dateBefore;
+    const text =
+      "select sum(shift_hours) from shifts where shift_date >= $1 and shift_date < $2";
+    if (result === 1) {
+      dateFrom = `${year}-${month}-1`;
+      dateBefore = midPeriod;
+      console.log(dateBefore);
+    } else {
+      dateFrom = midPeriod;
+      dateBefore = `${nextYear}-${nextMonth}-1`;
+      console.log(dateBefore);
+    }
+    const response = await pool.query(text, [dateFrom, dateBefore]);
+    res.json(response.rows);
+  } catch (e: any) {
+    res.json(e.message);
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`Server running on http://localhost:${PORT}`);
 });
