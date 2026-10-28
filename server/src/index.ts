@@ -1,5 +1,6 @@
 import express from "express";
 import pg from "pg";
+import cors from "cors";
 const app = express();
 const PORT: number = parseInt(process.env.PORT || "3000", 10);
 const { Pool } = pg;
@@ -28,6 +29,7 @@ async function addShift(type: ShiftType, hours: number) {
 }
 
 app.use(express.json());
+app.use(cors({ origin: "http://localhost:5173" }));
 app.post("/shifts", async (req, res) => {
   try {
     const data = req.body;
@@ -61,7 +63,13 @@ app.post("/shifts", async (req, res) => {
 app.get("/shifts", async (_req, res) => {
   const text = "select * from shifts";
   const response = await pool.query(text);
-  res.json(response.rows);
+  const formattedRows = response.rows.map((row) => ({
+    ...row,
+    id: Number(row.id),
+    shift_hours: Number(row.shift_hours),
+  }));
+  console.log(formattedRows);
+  res.json(formattedRows);
 });
 
 app.get("/shifts/:id", async (req, res) => {
