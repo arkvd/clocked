@@ -1,20 +1,14 @@
+import { MoreHorizontal } from "lucide-react"
 import { useState, useEffect } from "react"
-// import { Badge } from "@/components/ui/badge"
-// import {
-//   Card,
-//   CardDescription,
-//   CardContent,
-//   CardHeader,
-//   CardTitle,
-// } from "@/components/ui/card"
-// import {
-//   Table,
-//   TableBody,
-//   TableCell,
-//   TableHead,
-//   TableHeader,
-//   TableRow,
-// } from "@/components/ui/table"
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  // DropdownMenuLabel,
+  DropdownMenuItem,
+  // DropdownMenuSeparator,
+} from "./components/ui/dropdown-menu"
+import { Button } from "@/components/ui/button"
 
 interface Shift {
   id: number
@@ -73,20 +67,40 @@ export function App() {
     fetchShifts()
   }, [])
 
-  useEffect(() => {
-    const fetchPeriod = async () => {
-      const currentPeriod = getPeriod()
-      const response = await fetch(`/api/shifts/period/${currentPeriod}`)
+  const fetchPeriod = async () => {
+    const currentPeriod = getPeriod()
+    const response = await fetch(`/api/shifts/period/${currentPeriod}`)
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`)
-      }
-      const data: Period[] = await response.json()
-      setPeriod(data)
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`)
     }
-
+    const data: Period[] = await response.json()
+    setPeriod(data)
+  }
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchPeriod()
   }, [])
+
+  const handleDelete = async (id: number) => {
+    const response = await fetch(`/api/shifts/${id}`, { method: "Delete" })
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`)
+    }
+
+    const removeShift = (id: number) => {
+      setShifts((prevShifts) =>
+        (prevShifts ?? []).filter((item) => item.id !== id)
+      )
+    }
+
+    const result = await response.json()
+    if (result.status === 200) {
+      removeShift(id)
+      fetchPeriod()
+    }
+  }
+
   if (!period) return null
   if (!shifts) return null
 
@@ -134,6 +148,20 @@ export function App() {
                   {shift.shift_hours}
                   <span className="ml-0.5 text-muted-foreground">h</span>
                 </span>
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={<Button variant="ghost" className="h-8 w-8 p-0" />}
+                  >
+                    <span className="sr-only">Open menu</span>
+                    <MoreHorizontal className="h-4 w-4" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem>Edit</DropdownMenuItem>
+                    <DropdownMenuItem onClick={() => handleDelete(shift.id)}>
+                      Delete
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </li>
             ))}
           </ul>
