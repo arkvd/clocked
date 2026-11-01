@@ -1,4 +1,4 @@
-import { MoreHorizontal } from "lucide-react"
+import { CalendarIcon, MoreHorizontal } from "lucide-react"
 import { useState, useEffect } from "react"
 import {
   DropdownMenu,
@@ -7,8 +7,35 @@ import {
   // DropdownMenuLabel,
   DropdownMenuItem,
   // DropdownMenuSeparator,
-} from "./components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Calendar } from "@/components/ui/calendar"
+import { format } from "date-fns"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 interface Shift {
   id: number
@@ -52,6 +79,9 @@ function getPeriod() {
 export function App() {
   const [shifts, setShifts] = useState<Shift[] | null>(null)
   const [period, setPeriod] = useState<Period[] | null>(null)
+  const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false)
+  // const [date, setDate] = useState<Date | undefined>(new Date())
+  const [selectedItem, setSelectedItem] = useState<Shift | null>(null)
 
   useEffect(() => {
     const fetchShifts = async () => {
@@ -101,6 +131,11 @@ export function App() {
     }
   }
 
+  const handleSelectedItem = (item: Shift) => {
+    setSelectedItem(item)
+    console.log(item)
+  }
+
   if (!period) return null
   if (!shifts) return null
 
@@ -135,6 +170,7 @@ export function App() {
               <li
                 key={shift.id}
                 className="flex items-center justify-between gap-4 border-b border-border py-3"
+                onClick={() => handleSelectedItem(shift)}
               >
                 <div className="flex min-w-0 flex-col">
                   <span className="truncate text-[15px] font-medium">
@@ -156,7 +192,11 @@ export function App() {
                     <MoreHorizontal className="h-4 w-4" />
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end">
-                    <DropdownMenuItem>Edit</DropdownMenuItem>
+                    <DropdownMenuItem
+                      onClick={() => setIsDialogOpen((prev) => !prev)}
+                    >
+                      Edit
+                    </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => handleDelete(shift.id)}>
                       Delete
                     </DropdownMenuItem>
@@ -164,6 +204,87 @@ export function App() {
                 </DropdownMenu>
               </li>
             ))}
+            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+              <form>
+                <DialogContent className="sm:max-w-sm">
+                  <DialogHeader>
+                    <DialogTitle>Edit shift</DialogTitle>
+                    <DialogDescription>
+                      Make changes to a shift here. Click save when you&apos;re
+                      done.
+                    </DialogDescription>
+                  </DialogHeader>
+                  <FieldGroup>
+                    <Field>
+                      <Label htmlFor="date">Date</Label>
+                      <Popover>
+                        <PopoverTrigger
+                          render={
+                            <Button
+                              variant="outline"
+                              data-empty={!selectedItem?.shift_date}
+                              className="justify-start text-left font-normal data-[empty=true]:text-muted-foreground"
+                            />
+                          }
+                        >
+                          <CalendarIcon />
+                          {selectedItem?.shift_date ? (
+                            format(selectedItem?.shift_date, "PPP")
+                          ) : (
+                            <span>Pick a date</span>
+                          )}
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0">
+                          <Calendar
+                            mode="single"
+                            selected={new Date(selectedItem?.shift_date || "")}
+                            defaultMonth={
+                              new Date(selectedItem?.shift_date || "")
+                            }
+                            // onSelect={setSele}
+                          />
+                        </PopoverContent>
+                      </Popover>
+                    </Field>
+                    <Field>
+                      <Label htmlFor="shiftType">Type</Label>
+                      <Select id="shiftType" name="shiftType">
+                        <SelectTrigger>
+                          <SelectValue
+                            placeholder={`${shiftTypes[selectedItem?.shift_type as ShiftType]}`}
+                          />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectGroup>
+                            {Object.entries(shiftTypes).map(([key, value]) => (
+                              <SelectItem key={key} value={value}>
+                                {shiftTypes[key as ShiftType]}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="shiftHours">Hours</FieldLabel>
+                      <Input
+                        id="shiftHours"
+                        type="number"
+                        // placeholder="8"
+                        value={selectedItem?.shift_hours}
+                        className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                      />
+                    </Field>
+                  </FieldGroup>
+                  <DialogFooter>
+                    <DialogClose
+                      render={<Button variant="outline">Cancel</Button>}
+                    />
+                    <Button type="submit">Save changes</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </form>
+            </Dialog>
           </ul>
         </section>
       </main>

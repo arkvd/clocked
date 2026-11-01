@@ -25,7 +25,6 @@ async function addShift(type: ShiftType, hours: number) {
     "insert into shifts(shift_date, shift_type, shift_hours) VALUES($1, $2, $3) returning id";
   const values = [dateObj, type, hours];
   const res = await pool.query(text, values);
-  console.log(res.rows);
 }
 
 app.use(express.json());
@@ -68,7 +67,6 @@ app.get("/shifts", async (_req, res) => {
     id: Number(row.id),
     shift_hours: Number(row.shift_hours),
   }));
-  console.log(formattedRows);
   res.json(formattedRows);
 });
 
@@ -166,11 +164,9 @@ app.get("/shifts/period/:period", async (req, res) => {
     if (result === 1) {
       dateFrom = `${year}-${month}-1`;
       dateBefore = midPeriod;
-      console.log(dateBefore);
     } else {
       dateFrom = midPeriod;
       dateBefore = `${nextYear}-${nextMonth}-1`;
-      console.log(dateBefore);
     }
     const response = await pool.query(text, [dateFrom, dateBefore]);
     res.json(response.rows);
