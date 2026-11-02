@@ -1,5 +1,5 @@
 import { CalendarIcon, MoreHorizontal } from "lucide-react"
-import { useState, useEffect } from "react"
+import React, { useState, useEffect } from "react"
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -83,19 +83,20 @@ export function App() {
   // const [date, setDate] = useState<Date | undefined>(new Date())
   const [selectedItem, setSelectedItem] = useState<Shift | null>(null)
 
-  useEffect(() => {
-    const fetchShifts = async () => {
-      const response = await fetch("/api/shifts")
+  const fetchShifts = async () => {
+    const response = await fetch("/api/shifts")
 
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`)
-      }
-      const data: Shift[] = await response.json()
-      setShifts(data)
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`)
     }
-
-    fetchShifts()
-  }, [])
+    const data: Shift[] = await response.json()
+    setShifts(
+      data.sort(
+        (a, b) =>
+          new Date(a.shift_date).getDate() - new Date(b.shift_date).getDate()
+      )
+    )
+  }
 
   const fetchPeriod = async () => {
     const currentPeriod = getPeriod()
@@ -107,8 +108,10 @@ export function App() {
     const data: Period[] = await response.json()
     setPeriod(data)
   }
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchShifts()
     fetchPeriod()
   }, [])
 
@@ -133,7 +136,41 @@ export function App() {
 
   const handleSelectedItem = (item: Shift) => {
     setSelectedItem(item)
-    console.log(item)
+  }
+
+  const handleHoursChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    // if (!e.target.value) return
+    setSelectedItem((prev) => {
+      return prev ? { ...prev, shift_hours: Number(e.target.value) } : prev
+    })
+  }
+
+  const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    try {
+      const response = await fetch(`/api/shifts/${selectedItem?.id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          shiftDate: selectedItem?.shift_date,
+          shiftType: selectedItem?.shift_type,
+          shiftHours: selectedItem?.shift_hours,
+        }),
+      })
+
+      if (!response.ok) throw new Error("Network response was not ok")
+
+      const result = await response.json()
+      setIsDialogOpen(false)
+      fetchShifts()
+      fetchPeriod()
+      console.log(result)
+    } catch (error: any) {
+      console.error(error.message)
+    }
   }
 
   if (!period) return null
@@ -149,16 +186,29 @@ export function App() {
       </header>
 
       <main className="mx-auto flex max-w-xl flex-col gap-10 px-4 py-8">
-        <section className="flex flex-col gap-1">
-          <h2 className="text-[13px] text-muted-foreground">
-            Current pay period
-          </h2>
-          <p className="text-6xl font-semibold tracking-tighter tabular-nums">
-            {period.map((p) => p.sum)}
-            <span className="ml-1 text-2xl font-normal text-muted-foreground">
-              h
-            </span>
-          </p>
+        <section className="flex flex-row justify-between">
+          <section>
+            <h2 className="text-[13px] text-muted-foreground">
+              Current pay period
+            </h2>
+            <p className="text-6xl font-semibold tracking-tighter tabular-nums">
+              {period.map((p) => p.sum)}
+              <span className="ml-1 text-2xl font-normal text-muted-foreground">
+                h
+              </span>
+            </p>
+          </section>
+          <section>
+            <h2 className="text-[13px] text-muted-foreground">
+              Previous pay period
+            </h2>
+            <p className="text-2xl font-semibold tracking-tighter text-muted-foreground tabular-nums">
+              {period.map((p) => p.sum)}
+              <span className="ml-1 text-xl font-normal text-muted-foreground">
+                h
+              </span>
+            </p>
+          </section>
         </section>
 
         <section className="flex flex-col">
@@ -204,9 +254,10 @@ export function App() {
                 </DropdownMenu>
               </li>
             ))}
+
             <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-              <form>
-                <DialogContent className="sm:max-w-sm">
+              <DialogContent className="sm:max-w-sm">
+                <form onSubmit={handleSubmit}>
                   <DialogHeader>
                     <DialogTitle>Edit shift</DialogTitle>
                     <DialogDescription>
@@ -241,14 +292,40 @@ export function App() {
                             defaultMonth={
                               new Date(selectedItem?.shift_date || "")
                             }
-                            // onSelect={setSele}
+                            onSelect={(newDate) => {
+                              if (!newDate) return
+                              setSelectedItem((prev) =>
+                                prev
+                                  ? {
+                                      ...prev,
+                                      shift_date: new Date(
+                                        newDate
+                                      ).toISOString(),
+                                    }
+                                  : prev
+                              )
+                            }}
                           />
                         </PopoverContent>
                       </Popover>
                     </Field>
+
                     <Field>
                       <Label htmlFor="shiftType">Type</Label>
-                      <Select id="shiftType" name="shiftType">
+                      <Select
+                        id="shiftType"
+                        name="shiftType"
+                        items={shiftTypes}
+                        value={selectedItem?.shift_type}
+                        onValueChange={(newType) => {
+                          if (!newType) return
+                          setSelectedItem((prev) =>
+                            prev
+                              ? { ...prev, shift_type: newType as string }
+                              : prev
+                          )
+                        }}
+                      >
                         <SelectTrigger>
                           <SelectValue
                             placeholder={`${shiftTypes[selectedItem?.shift_type as ShiftType]}`}
@@ -257,21 +334,22 @@ export function App() {
                         <SelectContent>
                           <SelectGroup>
                             {Object.entries(shiftTypes).map(([key, value]) => (
-                              <SelectItem key={key} value={value}>
-                                {shiftTypes[key as ShiftType]}
+                              <SelectItem key={key} value={key}>
+                                {value}
                               </SelectItem>
                             ))}
                           </SelectGroup>
                         </SelectContent>
                       </Select>
                     </Field>
+
                     <Field>
                       <FieldLabel htmlFor="shiftHours">Hours</FieldLabel>
                       <Input
                         id="shiftHours"
                         type="number"
-                        // placeholder="8"
                         value={selectedItem?.shift_hours}
+                        onChange={handleHoursChange}
                         className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       />
                     </Field>
@@ -282,8 +360,8 @@ export function App() {
                     />
                     <Button type="submit">Save changes</Button>
                   </DialogFooter>
-                </DialogContent>
-              </form>
+                </form>
+              </DialogContent>
             </Dialog>
           </ul>
         </section>
