@@ -109,9 +109,9 @@ app.put("/shifts/:id", async (req, res) => {
   try {
     const id = req.params.id;
     const body = req.body;
-    const value = [body.shiftType, body.shiftHours, id];
+    const value = [body.shiftDate, body.shiftType, body.shiftHours, id];
     const text =
-      "update shifts set shift_type = $1, shift_hours = $2 where id=$3 returning *";
+      "update shifts set shift_date = $1, shift_type = $2, shift_hours = $3 where id=$4 returning *";
     const response = await pool.query(text, value);
     if (response.rowCount == 0) {
       const error: any = new Error("Not Found");
