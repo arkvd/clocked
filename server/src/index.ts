@@ -60,7 +60,7 @@ app.post("/shifts", async (req, res) => {
 });
 
 app.get("/shifts", async (_req, res) => {
-  const text = "select * from shifts";
+  const text = "select * from shifts order by shift_date asc";
   const response = await pool.query(text);
   const formattedRows = response.rows.map((row) => ({
     ...row,

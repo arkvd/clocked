@@ -90,12 +90,7 @@ export function App() {
       throw new Error(`HTTP error! Status: ${response.status}`)
     }
     const data: Shift[] = await response.json()
-    setShifts(
-      data.sort(
-        (a, b) =>
-          new Date(a.shift_date).getDate() - new Date(b.shift_date).getDate()
-      )
-    )
+    setShifts(data)
   }
 
   const fetchPeriod = async () => {
