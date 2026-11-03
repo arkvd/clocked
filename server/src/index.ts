@@ -32,6 +32,7 @@ app.use(cors({ origin: "http://localhost:5173" }));
 app.post("/shifts", async (req, res) => {
   try {
     const data = req.body;
+    console.log(JSON.stringify(data));
     const intDataHours = parseFloat(data.shiftHours);
     if (
       intDataHours > MAX_SHIFT_HOURS ||

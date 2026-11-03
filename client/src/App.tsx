@@ -76,11 +76,29 @@ function getPeriod() {
   return `${year}-${(month + 1).toString().padStart(2, "0")}-${period}`
 }
 
+function getPreviousPeriod() {
+  const now = new Date()
+  const today = now.getDate()
+  let year = now.getFullYear()
+  const thisMonth = now.getMonth() + 1
+
+  if (today >= 16) {
+    return `${year}-${thisMonth.toString().padStart(2, "0")}-1`
+  }
+
+  let lastMonth = thisMonth - 1
+  if (lastMonth === 0) {
+    lastMonth = 12
+    year = year - 1
+  }
+  return `${year}-${lastMonth.toString().padStart(2, "0")}-2`
+}
+
 export function App() {
   const [shifts, setShifts] = useState<Shift[] | null>(null)
   const [period, setPeriod] = useState<Period[] | null>(null)
+  const [previousPeriod, setPreviousPeriod] = useState<Period[] | null>(null)
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false)
-  // const [date, setDate] = useState<Date | undefined>(new Date())
   const [selectedItem, setSelectedItem] = useState<Shift | null>(null)
 
   const fetchShifts = async () => {
@@ -104,8 +122,20 @@ export function App() {
     setPeriod(data)
   }
 
+  const fetchPreviousPeriod = async () => {
+    const previousPeriod = getPreviousPeriod()
+    const response = await fetch(`/api/shifts/period/${previousPeriod}`)
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`)
+    }
+    const data: Period[] = await response.json()
+    setPreviousPeriod(data)
+  }
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchPreviousPeriod()
     fetchShifts()
     fetchPeriod()
   }, [])
@@ -126,6 +156,7 @@ export function App() {
     if (result.status === 200) {
       removeShift(id)
       fetchPeriod()
+      fetchPreviousPeriod()
     }
   }
 
@@ -160,6 +191,7 @@ export function App() {
 
       const result = await response.json()
       setIsDialogOpen(false)
+      fetchPreviousPeriod()
       fetchShifts()
       fetchPeriod()
       console.log(result)
@@ -187,7 +219,7 @@ export function App() {
               Current pay period
             </h2>
             <p className="text-6xl font-semibold tracking-tighter tabular-nums">
-              {period.map((p) => p.sum)}
+              {period.map((p) => p.sum ?? 0)}
               <span className="ml-1 text-2xl font-normal text-muted-foreground">
                 h
               </span>
@@ -198,7 +230,7 @@ export function App() {
               Previous pay period
             </h2>
             <p className="text-2xl font-semibold tracking-tighter text-muted-foreground tabular-nums">
-              {period.map((p) => p.sum)}
+              {previousPeriod?.map((p) => p.sum ?? 0)}
               <span className="ml-1 text-xl font-normal text-muted-foreground">
                 h
               </span>
