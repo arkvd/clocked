@@ -1,0 +1,17 @@
+export interface Shift {
+  id: number
+  shift_date: string
+  shift_type: string
+  shift_hours: number
+}
+
+export interface Period {
+  sum: string
+}
+
+export type ShiftType = "fullDay" | "halfDay" | "customDay"
+export const shiftTypes: Record<ShiftType, string> = {
+  fullDay: "Full day",
+  halfDay: "Half day",
+  customDay: "Custom",
+}
