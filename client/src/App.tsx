@@ -36,6 +36,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
+import PayPeriod from "./components/PayPeriod"
 
 interface Shift {
   id: number
@@ -214,28 +215,21 @@ export function App() {
 
       <main className="mx-auto flex max-w-xl flex-col gap-10 px-4 py-8">
         <section className="flex flex-row justify-between">
-          <section>
-            <h2 className="text-[13px] text-muted-foreground">
-              Current pay period
-            </h2>
-            <p className="text-6xl font-semibold tracking-tighter tabular-nums">
-              {period.map((p) => p.sum ?? 0)}
-              <span className="ml-1 text-2xl font-normal text-muted-foreground">
-                h
-              </span>
-            </p>
-          </section>
-          <section>
-            <h2 className="text-[13px] text-muted-foreground">
-              Previous pay period
-            </h2>
-            <p className="text-2xl font-semibold tracking-tighter text-muted-foreground tabular-nums">
-              {previousPeriod?.map((p) => p.sum ?? 0)}
-              <span className="ml-1 text-xl font-normal text-muted-foreground">
-                h
-              </span>
-            </p>
-          </section>
+          {period.map((p) => {
+            return (
+              <PayPeriod sum={`${p.sum ?? 0}`} title="Current" key={p.sum} />
+            )
+          })}
+          {previousPeriod?.map((p) => {
+            return (
+              <PayPeriod
+                sum={`${p.sum ?? 0}`}
+                title="Previous"
+                key={p.sum}
+                className="text-xl"
+              />
+            )
+          })}
         </section>
 
         <section className="flex flex-col">
