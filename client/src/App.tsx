@@ -25,20 +25,22 @@ export function App() {
   const fetchPeriod = async () => {
     const currentPeriod = getPeriod()
     const previousPeriod = getPreviousPeriod()
-    const responseCurrent = await fetch(`/api/shifts/period/${currentPeriod}`)
-    const responsePrevious = await fetch(`/api/shifts/period/${previousPeriod}`)
+    const periods = [currentPeriod, previousPeriod]
 
-    if (!responseCurrent.ok) {
-      throw new Error(`HTTP error! Status: ${responseCurrent.status}`)
-    }
-    const dataCurrent: Period[] = await responseCurrent.json()
-    setPeriod(dataCurrent)
+    const responses = await Promise.all(
+      periods.map((period) => fetch(`/api/shifts/period/${period}`))
+    )
 
-    if (!responsePrevious.ok) {
-      throw new Error(`HTTP error! Status: ${responsePrevious.status}`)
-    }
-    const dataPrevious: Period[] = await responsePrevious.json()
-    setPreviousPeriod(dataPrevious)
+    responses.forEach((response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP error! Status: ${response.status}`)
+      }
+    })
+
+    const data = await Promise.all<Period[]>(responses.map((res) => res.json()))
+    const [current, previous] = data
+    setPeriod(current)
+    setPreviousPeriod(previous)
   }
 
   useEffect(() => {
