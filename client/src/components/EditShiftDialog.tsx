@@ -57,7 +57,7 @@ export default function EditShiftDialog({
               Make changes to a shift here. Click save when you&apos;re done.
             </DialogDescription>
           </DialogHeader>
-          <FieldGroup>
+          <FieldGroup className="my-4">
             <Field>
               <Label htmlFor="date">Date</Label>
               <Popover>
@@ -97,7 +97,6 @@ export default function EditShiftDialog({
                 </PopoverContent>
               </Popover>
             </Field>
-
             <Field>
               <Label htmlFor="shiftType">Type</Label>
               <Select
@@ -128,13 +127,14 @@ export default function EditShiftDialog({
                 </SelectContent>
               </Select>
             </Field>
-
             <Field>
               <FieldLabel htmlFor="shiftHours">Hours</FieldLabel>
               <Input
                 id="shiftHours"
                 type="number"
-                value={selectedItem?.shift_hours}
+                value={
+                  selectedItem?.shift_hours ? selectedItem?.shift_hours : ""
+                }
                 onChange={handleHoursChange}
                 className="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />

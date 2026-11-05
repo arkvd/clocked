@@ -1,14 +1,26 @@
-import { MoreHorizontal } from "lucide-react"
+import { MoreHorizontal, Trash2Icon } from "lucide-react"
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
 } from "@/components/ui/dropdown-menu"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogMedia,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import { formatDate } from "@/utils"
 import type { Shift, ShiftType } from "@/types"
 import { shiftTypes } from "@/types"
+import { useState } from "react"
 
 interface DisplayShiftsProps {
   shifts: Shift[] | null
@@ -23,6 +35,27 @@ export default function DisplayShifts({
   setIsDialogOpen,
   handleDelete,
 }: DisplayShiftsProps) {
+  const [isAlertOpen, setIsAlertOpen] = useState<boolean>(false)
+  const [shiftId, setShiftId] = useState<number | null>(null)
+
+  const handleClickDelete = (id: number) => {
+    setShiftId(id)
+    setIsAlertOpen(true)
+  }
+
+  const handleConfirmDelete = () => {
+    if (shiftId !== null) {
+      handleDelete(shiftId)
+    }
+    setShiftId(null)
+    setIsAlertOpen(false)
+  }
+
+  const handleClickEdit = (shift: Shift) => {
+    setIsDialogOpen(true)
+    handleSelectedItem(shift)
+  }
+
   return (
     <section className="flex flex-col">
       <h2 className="border-b border-border pb-2 text-[13px] text-muted-foreground">
@@ -33,7 +66,6 @@ export default function DisplayShifts({
           <li
             key={shift.id}
             className="flex items-center justify-between gap-4 border-b border-border py-3"
-            onClick={() => handleSelectedItem(shift)}
           >
             <div className="flex min-w-0 flex-col">
               <span className="truncate text-[15px] font-medium">
@@ -55,12 +87,10 @@ export default function DisplayShifts({
                 <MoreHorizontal className="h-4 w-4" />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem
-                  onClick={() => setIsDialogOpen((prev) => !prev)}
-                >
+                <DropdownMenuItem onClick={() => handleClickEdit(shift)}>
                   Edit
                 </DropdownMenuItem>
-                <DropdownMenuItem onClick={() => handleDelete(shift.id)}>
+                <DropdownMenuItem onClick={() => handleClickDelete(shift.id)}>
                   Delete
                 </DropdownMenuItem>
               </DropdownMenuContent>
@@ -68,6 +98,28 @@ export default function DisplayShifts({
           </li>
         ))}
       </ul>
+      <AlertDialog open={isAlertOpen} onOpenChange={setIsAlertOpen}>
+        <AlertDialogContent size="sm">
+          <AlertDialogHeader>
+            <AlertDialogMedia className="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive">
+              <Trash2Icon />
+            </AlertDialogMedia>
+            <AlertDialogTitle>Delete shift?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This will permanently delete this shift.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel variant="outline">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              onClick={handleConfirmDelete}
+            >
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   )
 }

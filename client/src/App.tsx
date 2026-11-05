@@ -74,7 +74,12 @@ export function App() {
 
   const handleHoursChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setSelectedItem((prev) => {
-      return prev ? { ...prev, shift_hours: Number(e.target.value) } : prev
+      return prev
+        ? {
+            ...prev,
+            shift_hours: Number(e.target.value),
+          }
+        : prev
     })
   }
 
