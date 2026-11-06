@@ -1,5 +1,9 @@
-import express, { type ErrorRequestHandler } from "express";
-import pg from "pg";
+import express, {
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
+import pg, { DatabaseError } from "pg";
 import cors from "cors";
 import { HttpError } from "./error.js";
 const app = express();
@@ -103,24 +107,16 @@ app.delete("/shifts/:id", async (req, res) => {
 });
 
 app.put("/shifts/:id", async (req, res) => {
-  try {
-    const id = req.params.id;
-    const body = req.body;
-    const value = [body.shiftDate, body.shiftType, body.shiftHours, id];
-    const text =
-      "update shifts set shift_date = $1, shift_type = $2, shift_hours = $3 where id=$4 returning *";
-    const response = await pool.query(text, value);
-    if (response.rowCount == 0) {
-      throw new HttpError("Shift Not Found", 404);
-    }
-    res.json({
-      status: 200,
-      data: response.rows,
-    });
-  } catch (e: unknown) {
-    console.log(e);
-    res.json(e);
+  const id = req.params.id;
+  const body = req.body;
+  const value = [body.shiftDate, body.shiftType, body.shiftHours, id];
+  const text =
+    "update shifts set shift_date = $1, shift_type = $2, shift_hours = $3 where id=$4 returning *";
+  const response = await pool.query(text, value);
+  if (response.rowCount == 0) {
+    throw new HttpError("Shift Not Found", 404);
   }
+  res.status(200).json({ message: "Shift Updated.", data: response.rows });
 });
 
 function incrementMonth(month: string) {
@@ -166,6 +162,37 @@ app.get("/shifts/period/:period", async (req, res) => {
   } catch (e: any) {
     res.json(e.message);
   }
+});
+
+app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
+  if (err instanceof HttpError) {
+    console.error(`[Error Caught]: ${err.message}`);
+    return res.status(err.status).json({
+      ok: false,
+      error: {
+        message: err.message,
+      },
+    });
+  } else if (err instanceof DatabaseError) {
+    console.error(`[Error Caught]: ${err.message}`);
+    if (err.code == "23514") {
+      return res.status(400).json({
+        ok: false,
+        error: {
+          message:
+            "The value you entered is invalid. Please check the field and try again.",
+        },
+      });
+    }
+  }
+  const serverErr = err as Error;
+  console.error(`[Error Caught]: ${serverErr.message}`);
+  return res.status(500).json({
+    ok: false,
+    error: {
+      message: "Internal server error",
+    },
+  });
 });
 
 app.listen(PORT, () => {
