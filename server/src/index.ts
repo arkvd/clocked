@@ -1,6 +1,7 @@
-import express from "express";
+import express, { type ErrorRequestHandler } from "express";
 import pg from "pg";
 import cors from "cors";
+import { HttpError } from "./error.js";
 const app = express();
 const PORT: number = parseInt(process.env.PORT || "3000", 10);
 const { Pool } = pg;
@@ -24,7 +25,7 @@ async function addShift(type: ShiftType, hours: number) {
   const text =
     "insert into shifts(shift_date, shift_type, shift_hours) VALUES($1, $2, $3) returning id";
   const values = [dateObj, type, hours];
-  const res = await pool.query(text, values);
+  await pool.query(text, values);
 }
 
 app.use(express.json());
@@ -32,22 +33,19 @@ app.use(cors({ origin: "http://localhost:5173" }));
 app.post("/shifts", async (req, res) => {
   try {
     const data = req.body;
-    console.log(JSON.stringify(data));
     const intDataHours = parseFloat(data.shiftHours);
     if (
       intDataHours > MAX_SHIFT_HOURS ||
       intDataHours <= 0 ||
       Number.isNaN(intDataHours)
     ) {
-      const error: any = new Error("Invalid Hours");
-      error.status = 400;
-      throw error;
+      throw new HttpError("Invalid Hours", 400);
     }
     await addShift(data.shiftType, data.shiftHours);
 
     res.json({
-      status: 200,
-      message: "Successfully received",
+      status: 201,
+      message: "Successfully created",
     });
   } catch (e: any) {
     let status;
@@ -73,9 +71,11 @@ app.get("/shifts", async (_req, res) => {
 
 app.get("/shifts/:id", async (req, res) => {
   const id = req.params.id;
+  if (!Number(id)) throw new Error("Invalid ID");
+
   const text = "select * from shifts where id=$1";
   const response = await pool.query(text, [id]);
-  res.json(response);
+  res.json(response.rows);
 });
 
 // TODO: 500 fallback + error middleware
@@ -83,16 +83,12 @@ app.delete("/shifts/:id", async (req, res) => {
   try {
     const request = req.params.id;
     if (!Number.isInteger(Number(request))) {
-      const error: any = new Error("Invalid entry");
-      error.status = 400;
-      throw error;
+      throw new HttpError("Invalid Entry", 400);
     }
     const text = "delete from shifts where id=$1 returning *";
     const response = await pool.query(text, [request]);
     if (response.rowCount == 0) {
-      const error: any = new Error("Not Found");
-      error.status = 404;
-      throw error;
+      throw new HttpError("Shift Not Found", 404);
     }
     res.json({
       status: 200,
@@ -115,19 +111,15 @@ app.put("/shifts/:id", async (req, res) => {
       "update shifts set shift_date = $1, shift_type = $2, shift_hours = $3 where id=$4 returning *";
     const response = await pool.query(text, value);
     if (response.rowCount == 0) {
-      const error: any = new Error("Not Found");
-      error.status = 404;
-      throw error;
+      throw new HttpError("Shift Not Found", 404);
     }
     res.json({
       status: 200,
       data: response.rows,
     });
-  } catch (e: any) {
-    const status = e.status;
-    res.status(status).json({
-      error: e.message || "Something went wrong",
-    });
+  } catch (e: unknown) {
+    console.log(e);
+    res.json(e);
   }
 });
 
