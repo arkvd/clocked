@@ -61,11 +61,8 @@ export function App() {
       )
     }
 
-    const result = await response.json()
-    if (result.status === 200) {
-      removeShift(id)
-      fetchPeriod()
-    }
+    removeShift(id)
+    fetchPeriod()
   }
 
   const handleSelectedItem = (item: Shift) => {
