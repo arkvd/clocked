@@ -112,21 +112,21 @@ export function App() {
 
   return (
     <div className="min-h-svh bg-background text-foreground">
-      <header className="sticky top-0 z-10 border-b border-border bg-background/80 backdrop-blur-xl">
+      <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-xl items-center justify-between px-4 py-3">
           <h1 className="text-[15px] font-semibold tracking-tight">Clocked</h1>
           <span className="text-[13px] text-muted-foreground">Shift log</span>
         </div>
       </header>
       <main className="mx-auto flex max-w-xl flex-col gap-10 px-4 py-8">
-        <section className="flex flex-row justify-between">
+        <section className="sticky top-12.25 z-10 -mx-4 flex flex-row justify-between bg-background/80 px-4 py-4 backdrop-blur-xl">
           {period.map((p) => {
-            return <PayPeriod sum={p.sum || 0} title="Current" key={p.sum} />
+            return <PayPeriod sum={p.sum} title="Current" key={p.sum} />
           })}
           {previousPeriod?.map((p) => {
             return (
               <PayPeriod
-                sum={p.sum || 0}
+                sum={p.sum}
                 title="Previous"
                 key={p.sum}
                 className="text-xl"
