@@ -38,12 +38,7 @@ export const createShift = async (req: Request, res: Response) => {
 export const getShifts = async (_req: Request, res: Response) => {
   const text = "select * from shifts order by shift_date asc";
   const response = await db.query(text);
-  const formattedRows = response.rows.map((row) => ({
-    ...row,
-    id: Number(row.id),
-    shift_hours: Number(row.shift_hours),
-  }));
-  res.status(200).json(formattedRows);
+  res.status(200).json(response.rows);
 };
 
 export const getShiftByID = async (req: Request<IDParams>, res: Response) => {
