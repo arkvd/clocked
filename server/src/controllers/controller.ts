@@ -109,7 +109,7 @@ export const getShiftsByPeriod = async (
   let dateFrom;
   let dateBefore;
   const text =
-    "select sum(shift_hours) from shifts where shift_date >= $1 and shift_date < $2";
+    "select coalesce(sum(shift_hours), 0) as sum from shifts where shift_date >= $1 and shift_date < $2";
   if (result === 1) {
     dateFrom = `${year}-${month}-1`;
     dateBefore = midPeriod;
