@@ -2,13 +2,13 @@ import { type Request, type Response } from "express";
 import { HttpError } from "../middleware/errorHandler.js";
 import { db } from "../config/db.js";
 import { incrementMonth, incrementYear } from "../middleware/utils.js";
+import { prettifyError, z } from "zod";
 
 // type Shift = {
 //   shiftDate: Date;
 //   shiftType: "fullDay" | "halfDay" | "customDay";
 //   shiftHours: number;
 // };
-//
 // type ShiftType = Shift["shiftType"];
 
 const MAX_SHIFT_HOURS = 8;
@@ -17,20 +17,22 @@ interface IDParams {
   id: string;
 }
 
+const ShiftSchema = z.object({
+  shiftDate: z.iso.date().optional(),
+  shiftType: z.enum(["fullDay", "halfDay", "customDay"]),
+  shiftHours: z.coerce.number().positive().max(MAX_SHIFT_HOURS),
+});
+
 export const createShift = async (req: Request, res: Response) => {
-  const data = req.body;
-  const intDataHours = parseFloat(data.shiftHours);
-  if (
-    intDataHours > MAX_SHIFT_HOURS ||
-    intDataHours <= 0 ||
-    Number.isNaN(intDataHours)
-  ) {
-    throw new HttpError("Invalid Hours", 400);
+  const validation = ShiftSchema.safeParse(req.body);
+  if (!validation.success) {
+    throw new HttpError(prettifyError(validation.error), 400);
   }
-  const dateObj: Date = new Date();
+  const data = validation.data;
+  const shiftDate = data.shiftDate ?? new Date();
   const text =
     "insert into shifts(shift_date, shift_type, shift_hours) VALUES($1, $2, $3) returning id";
-  const values = [dateObj, data.shiftType, data.shiftHours];
+  const values = [shiftDate, data.shiftType, data.shiftHours];
   await db.query(text, values);
   res.status(201).json({ message: "Created Shift." });
 };
