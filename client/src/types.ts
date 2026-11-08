@@ -6,7 +6,7 @@ export interface Shift {
 }
 
 export interface Period {
-  sum: string
+  sum: number
 }
 
 export type ShiftType = "fullDay" | "halfDay" | "customDay"

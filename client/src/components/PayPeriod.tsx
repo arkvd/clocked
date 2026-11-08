@@ -1,5 +1,5 @@
 interface Period {
-  sum: string
+  sum: number
   title: string
   className?: string
 }

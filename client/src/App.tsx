@@ -102,8 +102,8 @@ export function App() {
       setIsDialogOpen(false)
       fetchShifts()
       fetchPeriod()
-    } catch (error: any) {
-      console.error(error.message)
+    } catch (error) {
+      console.error(error)
     }
   }
 
@@ -121,14 +121,12 @@ export function App() {
       <main className="mx-auto flex max-w-xl flex-col gap-10 px-4 py-8">
         <section className="flex flex-row justify-between">
           {period.map((p) => {
-            return (
-              <PayPeriod sum={`${p.sum ?? 0}`} title="Current" key={p.sum} />
-            )
+            return <PayPeriod sum={p.sum || 0} title="Current" key={p.sum} />
           })}
           {previousPeriod?.map((p) => {
             return (
               <PayPeriod
-                sum={`${p.sum ?? 0}`}
+                sum={p.sum || 0}
                 title="Previous"
                 key={p.sum}
                 className="text-xl"
