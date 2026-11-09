@@ -4,27 +4,24 @@ import { db } from "../config/db.js";
 import { incrementMonth, incrementYear } from "../middleware/utils.js";
 import { prettifyError, z } from "zod";
 
-// type Shift = {
-//   shiftDate: Date;
-//   shiftType: "fullDay" | "halfDay" | "customDay";
-//   shiftHours: number;
-// };
-// type ShiftType = Shift["shiftType"];
-
 const MAX_SHIFT_HOURS = 8;
 
 interface IDParams {
   id: string;
 }
 
-const ShiftSchema = z.object({
-  shiftDate: z.iso.date().optional(),
+const BaseShiftSchema = z.object({
+  shiftDate: z.iso.datetime({ offset: true }).optional(),
   shiftType: z.enum(["fullDay", "halfDay", "customDay"]),
   shiftHours: z.coerce.number().positive().max(MAX_SHIFT_HOURS),
 });
 
+const IDSchema = z.object({
+  id: z.coerce.number().int().positive(),
+});
+
 export const createShift = async (req: Request, res: Response) => {
-  const validation = ShiftSchema.safeParse(req.body);
+  const validation = BaseShiftSchema.safeParse(req.body);
   if (!validation.success) {
     throw new HttpError(prettifyError(validation.error), 400);
   }
@@ -44,10 +41,11 @@ export const getShifts = async (_req: Request, res: Response) => {
 };
 
 export const getShiftByID = async (req: Request<IDParams>, res: Response) => {
-  const id = req.params.id;
-  if (!Number.isInteger(Number(id))) {
-    throw new HttpError("Invalid Entry", 400);
+  const validation = IDSchema.safeParse(req.params);
+  if (!validation.success) {
+    throw new HttpError(prettifyError(validation.error), 400);
   }
+  const id = validation.data.id;
   const text = "select * from shifts where id=$1";
   const response = await db.query(text, [id]);
   if (response.rowCount == 0) {
@@ -60,10 +58,11 @@ export const deleteShiftByID = async (
   req: Request<IDParams>,
   res: Response,
 ) => {
-  const id = req.params.id;
-  if (!Number.isInteger(Number(id))) {
-    throw new HttpError("Invalid Entry", 400);
+  const validation = IDSchema.safeParse(req.params);
+  if (!validation.success) {
+    throw new HttpError(prettifyError(validation.error), 400);
   }
+  const id = validation.data.id;
   const text = "delete from shifts where id=$1 returning *";
   const response = await db.query(text, [id]);
   if (response.rowCount == 0) {
@@ -74,12 +73,25 @@ export const deleteShiftByID = async (
   });
 };
 
+const DateShiftSchema = BaseShiftSchema.extend({
+  shiftDate: z.iso.datetime({ offset: true }),
+});
+
+const RequestSchema = z.object({
+  params: IDSchema,
+  body: DateShiftSchema,
+});
+
 export const editShiftByID = async (req: Request<IDParams>, res: Response) => {
-  const id = req.params.id;
-  if (!Number.isInteger(Number(id))) {
-    throw new HttpError("Invalid Entry", 400);
+  const validation = RequestSchema.safeParse({
+    params: req.params,
+    body: req.body,
+  });
+  if (!validation.success) {
+    throw new HttpError(prettifyError(validation.error), 400);
   }
-  const body = req.body;
+  const id = validation.data.params.id;
+  const body = validation.data.body;
   const value = [body.shiftDate, body.shiftType, body.shiftHours, id];
   const text =
     "update shifts set shift_date = $1, shift_type = $2, shift_hours = $3 where id=$4 returning *";
@@ -94,17 +106,21 @@ interface PeriodParams {
   period: string;
 }
 
+const PeriodSchema = z.object({
+  period: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-[12]$/),
+});
+
 export const getShiftsByPeriod = async (
   req: Request<PeriodParams>,
   res: Response,
 ) => {
-  const pattern = /^\d{4}-\d{2}-[12]$/;
-  if (!req.params.period.match(pattern)) {
-    throw new HttpError("Invalid entry", 400);
+  const validation = PeriodSchema.safeParse(req.params);
+  if (!validation.success) {
+    throw new HttpError(prettifyError(validation.error), 400);
   }
-  const data = req.params.period.split("-");
+  const data = validation.data.period.split("-");
   const [year, month, period] = data;
-  const result: number = parseInt(period ?? "");
+  const result = parseInt(period ?? "");
   const midPeriod = `${year}-${month}-16`;
   const nextMonth = incrementMonth(month ?? "");
   const nextYear = incrementYear(year ?? "", period ?? "", nextMonth);
