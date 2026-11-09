@@ -1,24 +1,14 @@
 import { type Request, type Response } from "express";
 import { HttpError } from "../middleware/errorHandler.js";
 import { db } from "../config/db.js";
-import { incrementMonth, incrementYear } from "../middleware/utils.js";
-import { prettifyError, z } from "zod";
-
-const MAX_SHIFT_HOURS = 8;
-
-interface IDParams {
-  id: string;
-}
-
-const BaseShiftSchema = z.object({
-  shiftDate: z.iso.datetime({ offset: true }).optional(),
-  shiftType: z.enum(["fullDay", "halfDay", "customDay"]),
-  shiftHours: z.coerce.number().positive().max(MAX_SHIFT_HOURS),
-});
-
-const IDSchema = z.object({
-  id: z.coerce.number().int().positive(),
-});
+import { incrementMonth, incrementYear } from "../utils/utils.js";
+import { prettifyError } from "zod";
+import {
+  BaseShiftSchema,
+  IDSchema,
+  PeriodSchema,
+  RequestSchema,
+} from "../schemas/schemas.js";
 
 export const createShift = async (req: Request, res: Response) => {
   const validation = BaseShiftSchema.safeParse(req.body);
@@ -40,7 +30,7 @@ export const getShifts = async (_req: Request, res: Response) => {
   res.status(200).json(response.rows);
 };
 
-export const getShiftByID = async (req: Request<IDParams>, res: Response) => {
+export const getShiftByID = async (req: Request, res: Response) => {
   const validation = IDSchema.safeParse(req.params);
   if (!validation.success) {
     throw new HttpError(prettifyError(validation.error), 400);
@@ -54,10 +44,7 @@ export const getShiftByID = async (req: Request<IDParams>, res: Response) => {
   res.status(200).json(response.rows[0]);
 };
 
-export const deleteShiftByID = async (
-  req: Request<IDParams>,
-  res: Response,
-) => {
+export const deleteShiftByID = async (req: Request, res: Response) => {
   const validation = IDSchema.safeParse(req.params);
   if (!validation.success) {
     throw new HttpError(prettifyError(validation.error), 400);
@@ -73,16 +60,7 @@ export const deleteShiftByID = async (
   });
 };
 
-const DateShiftSchema = BaseShiftSchema.extend({
-  shiftDate: z.iso.datetime({ offset: true }),
-});
-
-const RequestSchema = z.object({
-  params: IDSchema,
-  body: DateShiftSchema,
-});
-
-export const editShiftByID = async (req: Request<IDParams>, res: Response) => {
+export const editShiftByID = async (req: Request, res: Response) => {
   const validation = RequestSchema.safeParse({
     params: req.params,
     body: req.body,
@@ -102,18 +80,7 @@ export const editShiftByID = async (req: Request<IDParams>, res: Response) => {
   res.status(200).json({ message: "Shift Updated." });
 };
 
-interface PeriodParams {
-  period: string;
-}
-
-const PeriodSchema = z.object({
-  period: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-[12]$/),
-});
-
-export const getShiftsByPeriod = async (
-  req: Request<PeriodParams>,
-  res: Response,
-) => {
+export const getShiftsByPeriod = async (req: Request, res: Response) => {
   const validation = PeriodSchema.safeParse(req.params);
   if (!validation.success) {
     throw new HttpError(prettifyError(validation.error), 400);
