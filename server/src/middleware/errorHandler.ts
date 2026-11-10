@@ -1,6 +1,20 @@
 import { type Request, type Response, type NextFunction } from "express";
 import { DatabaseError } from "pg";
 
+const DB_ERRORS = [
+  {
+    code: "23505",
+    status: 409,
+    message: "The username is taken. Please try again with different name.",
+  },
+  {
+    code: "23514",
+    status: 400,
+    message:
+      "The value you entered is invalid. Please check the field and try again.",
+  },
+];
+
 export class HttpError extends Error {
   status: number;
   constructor(message: string, status: number) {
@@ -29,12 +43,12 @@ export const errorHandler = (
     });
   } else if (err instanceof DatabaseError) {
     console.error(`[Error Caught]: ${err.message}`);
-    if (err.code == "23514") {
-      return res.status(400).json({
+    const match = DB_ERRORS.find((e) => e.code === err.code);
+    if (match) {
+      return res.status(match.status).json({
         ok: false,
         error: {
-          message:
-            "The value you entered is invalid. Please check the field and try again.",
+          message: match.message,
         },
       });
     }
