@@ -7,10 +7,13 @@ import {
   BaseShiftSchema,
   IDSchema,
   PeriodSchema,
-  RegisterUserSchema,
+  CredentialsSchema,
   RequestSchema,
 } from "../schemas/schemas.js";
 import bcrypt from "bcrypt";
+import jwt from "jsonwebtoken";
+
+const JWT_KEY = process.env.JWT_KEY || "mySecretKey";
 
 export const createShift = async (req: Request, res: Response) => {
   const validation = BaseShiftSchema.safeParse(req.body);
@@ -109,20 +112,20 @@ export const getShiftsByPeriod = async (req: Request, res: Response) => {
 };
 
 const userExists = async (name: string) => {
-  const text = `select COUNT(username) from users where username = $1;`;
+  const text = `select id, username, password_hash from users where username = $1;`;
   const response = await db.query(text, [name]);
-  return response.rows[0].count > 0 ? true : false;
+  return response.rows[0] ?? null;
 };
 
 export const registerUser = async (req: Request, res: Response) => {
-  const validation = RegisterUserSchema.safeParse(req.body);
+  const validation = CredentialsSchema.safeParse(req.body);
   if (!validation.success) {
     throw new HttpError(prettifyError(validation.error), 400);
   }
 
   const { username, password } = validation.data;
-  const isTaken = await userExists(username);
-  if (isTaken)
+  const user = await userExists(username);
+  if (!user)
     throw new HttpError(
       "The username is taken. Please try again with different name.",
       409,
@@ -134,4 +137,29 @@ export const registerUser = async (req: Request, res: Response) => {
   const response = await db.query(text, [username, hashedPassword]);
 
   res.status(201).json({ message: `Welcome: ${response.rows[0].username}` });
+};
+
+export const loginUser = async (req: Request, res: Response) => {
+  const validation = CredentialsSchema.safeParse(req.body);
+  if (!validation.success) {
+    throw new HttpError(prettifyError(validation.error), 400);
+  }
+  const { username, password } = validation.data;
+
+  const user = await userExists(username);
+  if (!user) throw new HttpError("Invalid username or password.", 401);
+
+  const isMatch = await bcrypt.compare(password, user.password_hash);
+  if (!isMatch) throw new HttpError("Invalid username or password.", 401);
+
+  const payload = {
+    id: user.id,
+    username: user.username,
+  };
+  const token = jwt.sign(payload, JWT_KEY, { expiresIn: "365d" });
+
+  res.status(200).json({
+    message: "Login successful",
+    token: token,
+  });
 };

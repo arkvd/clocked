@@ -8,6 +8,7 @@ import {
   getShiftByID,
   getShifts,
   getShiftsByPeriod,
+  loginUser,
   registerUser,
 } from "./controllers/controller.js";
 const app = express();
@@ -23,6 +24,7 @@ app.delete("/shifts/:id", deleteShiftByID);
 app.put("/shifts/:id", editShiftByID);
 app.get("/shifts/period/:period", getShiftsByPeriod);
 app.post("/users/register", registerUser);
+app.post("/users/login", loginUser);
 
 app.use(errorHandler);
 
