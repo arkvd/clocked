@@ -8,6 +8,7 @@ import {
   getShiftByID,
   getShifts,
   getShiftsByPeriod,
+  registerUser,
 } from "./controllers/controller.js";
 const app = express();
 const PORT: number = parseInt(process.env.PORT || "3000", 10);
@@ -21,6 +22,7 @@ app.get("/shifts/:id", getShiftByID);
 app.delete("/shifts/:id", deleteShiftByID);
 app.put("/shifts/:id", editShiftByID);
 app.get("/shifts/period/:period", getShiftsByPeriod);
+app.post("/users/register", registerUser);
 
 app.use(errorHandler);
 

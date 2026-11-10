@@ -7,8 +7,10 @@ import {
   BaseShiftSchema,
   IDSchema,
   PeriodSchema,
+  RegisterUserSchema,
   RequestSchema,
 } from "../schemas/schemas.js";
+import bcrypt from "bcrypt";
 
 export const createShift = async (req: Request, res: Response) => {
   const validation = BaseShiftSchema.safeParse(req.body);
@@ -104,4 +106,32 @@ export const getShiftsByPeriod = async (req: Request, res: Response) => {
   }
   const response = await db.query(text, [dateFrom, dateBefore]);
   res.status(200).json(response.rows);
+};
+
+const userExists = async (name: string) => {
+  const text = `select COUNT(username) from users where username = $1;`;
+  const response = await db.query(text, [name]);
+  return response.rows[0].count > 0 ? true : false;
+};
+
+export const registerUser = async (req: Request, res: Response) => {
+  const validation = RegisterUserSchema.safeParse(req.body);
+  if (!validation.success) {
+    throw new HttpError(prettifyError(validation.error), 400);
+  }
+
+  const { username, password } = validation.data;
+  const isTaken = await userExists(username);
+  if (isTaken)
+    throw new HttpError(
+      "The username is taken. Please try again with different name.",
+      409,
+    );
+  const saltRounds = 10;
+  const hashedPassword = await bcrypt.hash(password, saltRounds);
+
+  const text = `insert into users(username, password_hash) values($1, $2) returning username`;
+  const response = await db.query(text, [username, hashedPassword]);
+
+  res.status(201).json({ message: `Welcome: ${response.rows[0].username}` });
 };

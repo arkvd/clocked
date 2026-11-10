@@ -24,3 +24,8 @@ export const RequestSchema = z.object({
 export const PeriodSchema = z.object({
   period: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])-[12]$/),
 });
+
+export const RegisterUserSchema = z.object({
+  username: z.string().min(4).max(50),
+  password: z.string().min(8).max(72),
+});
