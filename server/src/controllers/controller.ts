@@ -1,8 +1,7 @@
 import { type Request, type Response } from "express";
 import { HttpError } from "../middleware/errorHandler.js";
 import { db } from "../config/db.js";
-import { incrementMonth, incrementYear } from "../utils/utils.js";
-import { prettifyError } from "zod";
+import { incrementMonth, incrementYear, validateData } from "../utils/utils.js";
 import {
   BaseShiftSchema,
   IDSchema,
@@ -15,11 +14,7 @@ import jwt from "jsonwebtoken";
 import { JWT_KEY } from "../config/env.js";
 
 export const createShift = async (req: Request, res: Response) => {
-  const validation = BaseShiftSchema.safeParse(req.body);
-  if (!validation.success) {
-    throw new HttpError(prettifyError(validation.error), 400);
-  }
-  const data = validation.data;
+  const data = validateData(BaseShiftSchema, req.body);
   const shiftDate = data.shiftDate ?? new Date();
   const text =
     "insert into shifts(shift_date, shift_type, shift_hours) VALUES($1, $2, $3) returning id";
@@ -35,11 +30,7 @@ export const getShifts = async (_req: Request, res: Response) => {
 };
 
 export const getShiftByID = async (req: Request, res: Response) => {
-  const validation = IDSchema.safeParse(req.params);
-  if (!validation.success) {
-    throw new HttpError(prettifyError(validation.error), 400);
-  }
-  const id = validation.data.id;
+  const { id } = validateData(IDSchema, req.params);
   const text = "select * from shifts where id=$1";
   const response = await db.query(text, [id]);
   if (response.rowCount == 0) {
@@ -49,11 +40,7 @@ export const getShiftByID = async (req: Request, res: Response) => {
 };
 
 export const deleteShiftByID = async (req: Request, res: Response) => {
-  const validation = IDSchema.safeParse(req.params);
-  if (!validation.success) {
-    throw new HttpError(prettifyError(validation.error), 400);
-  }
-  const id = validation.data.id;
+  const { id } = validateData(IDSchema, req.params);
   const text = "delete from shifts where id=$1 returning *";
   const response = await db.query(text, [id]);
   if (response.rowCount == 0) {
@@ -65,15 +52,12 @@ export const deleteShiftByID = async (req: Request, res: Response) => {
 };
 
 export const editShiftByID = async (req: Request, res: Response) => {
-  const validation = RequestSchema.safeParse({
+  const data = validateData(RequestSchema, {
     params: req.params,
     body: req.body,
   });
-  if (!validation.success) {
-    throw new HttpError(prettifyError(validation.error), 400);
-  }
-  const id = validation.data.params.id;
-  const body = validation.data.body;
+  const id = data.params.id;
+  const body = data.body;
   const value = [body.shiftDate, body.shiftType, body.shiftHours, id];
   const text =
     "update shifts set shift_date = $1, shift_type = $2, shift_hours = $3 where id=$4 returning *";
@@ -85,11 +69,8 @@ export const editShiftByID = async (req: Request, res: Response) => {
 };
 
 export const getShiftsByPeriod = async (req: Request, res: Response) => {
-  const validation = PeriodSchema.safeParse(req.params);
-  if (!validation.success) {
-    throw new HttpError(prettifyError(validation.error), 400);
-  }
-  const data = validation.data.period.split("-");
+  const validation = validateData(PeriodSchema, req.params);
+  const data = validation.period.split("-");
   const [year, month, period] = data;
   const result = parseInt(period ?? "");
   const midPeriod = `${year}-${month}-16`;
@@ -117,14 +98,10 @@ const userExists = async (name: string) => {
 };
 
 export const registerUser = async (req: Request, res: Response) => {
-  const validation = CredentialsSchema.safeParse(req.body);
-  if (!validation.success) {
-    throw new HttpError(prettifyError(validation.error), 400);
-  }
-
-  const { username, password } = validation.data;
+  const data = validateData(CredentialsSchema, req.body);
+  const { username, password } = data;
   const user = await userExists(username);
-  if (!user)
+  if (user)
     throw new HttpError(
       "The username is taken. Please try again with different name.",
       409,
@@ -139,11 +116,8 @@ export const registerUser = async (req: Request, res: Response) => {
 };
 
 export const loginUser = async (req: Request, res: Response) => {
-  const validation = CredentialsSchema.safeParse(req.body);
-  if (!validation.success) {
-    throw new HttpError(prettifyError(validation.error), 400);
-  }
-  const { username, password } = validation.data;
+  const data = validateData(CredentialsSchema, req.body);
+  const { username, password } = data;
 
   const user = await userExists(username);
   if (!user) throw new HttpError("Invalid username or password.", 401);
