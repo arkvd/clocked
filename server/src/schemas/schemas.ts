@@ -29,3 +29,8 @@ export const CredentialsSchema = z.object({
   username: z.string().min(4).max(50),
   password: z.string().min(8).max(72),
 });
+
+export const TokenSchema = z.object({
+  id: z.number(),
+  username: z.string().min(4).max(50),
+});
