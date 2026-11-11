@@ -15,3 +15,5 @@ export const shiftTypes: Record<ShiftType, string> = {
   halfDay: "Half day",
   customDay: "Custom",
 }
+
+export type HTTPRequestType = "GET" | "POST" | "DELETE" | "PUT"

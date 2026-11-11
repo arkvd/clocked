@@ -3,7 +3,7 @@ import PayPeriod from "@/components/PayPeriod"
 import EditShiftDialog from "@/components/EditShiftDialog"
 import type { Shift, Period } from "@/types"
 import DisplayShifts from "@/components/DisplayShifts"
-import { getPeriod, getPreviousPeriod } from "@/utils"
+import { authToken, getPeriod, getPreviousPeriod } from "@/utils"
 
 export function App() {
   const [shifts, setShifts] = useState<Shift[] | null>(null)
@@ -12,8 +12,12 @@ export function App() {
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false)
   const [selectedItem, setSelectedItem] = useState<Shift | null>(null)
 
+  // const token = localStorage.getItem("firstToken")
+  const token = localStorage.getItem("secondToken")
+  if (!token) throw new Error("Token not found")
+
   const fetchShifts = async () => {
-    const response = await fetch("/api/shifts")
+    const response = await fetch("/api/shifts", authToken("GET", token))
 
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`)
@@ -28,7 +32,9 @@ export function App() {
     const periods = [currentPeriod, previousPeriod]
 
     const responses = await Promise.all(
-      periods.map((period) => fetch(`/api/shifts/period/${period}`))
+      periods.map((period) =>
+        fetch(`/api/shifts/period/${period}`, authToken("GET", token))
+      )
     )
 
     responses.forEach((response) => {
@@ -50,7 +56,10 @@ export function App() {
   }, [])
 
   const handleDelete = async (id: number) => {
-    const response = await fetch(`/api/shifts/${id}`, { method: "Delete" })
+    const response = await fetch(
+      `/api/shifts/${id}`,
+      authToken("DELETE", token)
+    )
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`)
     }
@@ -84,17 +93,15 @@ export function App() {
     event.preventDefault()
 
     try {
-      const response = await fetch(`/api/shifts/${selectedItem?.id}`, {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          shiftDate: selectedItem?.shift_date,
-          shiftType: selectedItem?.shift_type,
-          shiftHours: selectedItem?.shift_hours,
-        }),
-      })
+      const jsonBody = {
+        shiftDate: selectedItem?.shift_date,
+        shiftType: selectedItem?.shift_type,
+        shiftHours: selectedItem?.shift_hours,
+      }
+      const response = await fetch(
+        `/api/shifts/${selectedItem?.id}`,
+        authToken("PUT", token, jsonBody)
+      )
 
       if (!response.ok) throw new Error("Network response was not ok")
 
@@ -119,7 +126,7 @@ export function App() {
         </div>
       </header>
       <main className="mx-auto flex max-w-xl flex-col gap-10 px-4 py-8">
-        <section className="sticky top-12.25 z-10 -mx-4 flex flex-row justify-between bg-background/80 px-4 py-4 backdrop-blur-xl">
+        <section className="sticky top-10 z-0 -mx-4 flex flex-row justify-between bg-background/80 px-4 py-4 backdrop-blur-xl">
           {period.map((p) => {
             return <PayPeriod sum={p.sum} title="Current" key={p.sum} />
           })}

@@ -1,3 +1,5 @@
+import type { HTTPRequestType } from "./types"
+
 export function formatDate(date: string) {
   const options: Intl.DateTimeFormatOptions = {
     weekday: "short",
@@ -35,4 +37,19 @@ export function getPreviousPeriod() {
     year = year - 1
   }
   return `${year}-${lastMonth.toString().padStart(2, "0")}-2`
+}
+
+export const authRequest = (
+  httpReq: HTTPRequestType,
+  token: string,
+  reqBody?: unknown
+) => {
+  return {
+    method: httpReq,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(reqBody),
+  }
 }
