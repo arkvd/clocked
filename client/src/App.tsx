@@ -3,7 +3,7 @@ import PayPeriod from "@/components/PayPeriod"
 import EditShiftDialog from "@/components/EditShiftDialog"
 import type { Shift, Period } from "@/types"
 import DisplayShifts from "@/components/DisplayShifts"
-import { authToken, getPeriod, getPreviousPeriod } from "@/utils"
+import { authRequest, getPeriod, getPreviousPeriod } from "@/utils"
 
 export function App() {
   const [shifts, setShifts] = useState<Shift[] | null>(null)
@@ -17,7 +17,7 @@ export function App() {
   if (!token) throw new Error("Token not found")
 
   const fetchShifts = async () => {
-    const response = await fetch("/api/shifts", authToken("GET", token))
+    const response = await fetch("/api/shifts", authRequest("GET", token))
 
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`)
@@ -33,7 +33,7 @@ export function App() {
 
     const responses = await Promise.all(
       periods.map((period) =>
-        fetch(`/api/shifts/period/${period}`, authToken("GET", token))
+        fetch(`/api/shifts/period/${period}`, authRequest("GET", token))
       )
     )
 
@@ -58,7 +58,7 @@ export function App() {
   const handleDelete = async (id: number) => {
     const response = await fetch(
       `/api/shifts/${id}`,
-      authToken("DELETE", token)
+      authRequest("DELETE", token)
     )
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`)
@@ -100,7 +100,7 @@ export function App() {
       }
       const response = await fetch(
         `/api/shifts/${selectedItem?.id}`,
-        authToken("PUT", token, jsonBody)
+        authRequest("PUT", token, jsonBody)
       )
 
       if (!response.ok) throw new Error("Network response was not ok")
