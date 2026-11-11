@@ -15,24 +15,31 @@ import { JWT_KEY } from "../config/env.js";
 
 export const createShift = async (req: Request, res: Response) => {
   const data = validateData(BaseShiftSchema, req.body);
+  const user = req.user;
+  if (!user) throw new HttpError("Please Log in.", 401);
   const shiftDate = data.shiftDate ?? new Date();
   const text =
-    "insert into shifts(shift_date, shift_type, shift_hours) VALUES($1, $2, $3) returning id";
-  const values = [shiftDate, data.shiftType, data.shiftHours];
+    "insert into shifts(shift_date, shift_type, shift_hours, user_id) VALUES($1, $2, $3, $4) returning id";
+  const values = [shiftDate, data.shiftType, data.shiftHours, user.id];
   await db.query(text, values);
   res.status(201).json({ message: "Created Shift." });
 };
 
-export const getShifts = async (_req: Request, res: Response) => {
-  const text = "select * from shifts order by shift_date asc";
-  const response = await db.query(text);
+export const getShifts = async (req: Request, res: Response) => {
+  const user = req.user;
+  if (!user) throw new HttpError("Please Log in.", 401);
+  const text =
+    "select * from shifts where user_id = $1 order by shift_date asc";
+  const response = await db.query(text, [user.id]);
   res.status(200).json(response.rows);
 };
 
 export const getShiftByID = async (req: Request, res: Response) => {
   const { id } = validateData(IDSchema, req.params);
-  const text = "select * from shifts where id=$1";
-  const response = await db.query(text, [id]);
+  const user = req.user;
+  if (!user) throw new HttpError("Please Log in.", 401);
+  const text = "select * from shifts where id=$1 and user_id=$2";
+  const response = await db.query(text, [id, user.id]);
   if (response.rowCount == 0) {
     throw new HttpError("Shift Not Found", 404);
   }
@@ -41,8 +48,10 @@ export const getShiftByID = async (req: Request, res: Response) => {
 
 export const deleteShiftByID = async (req: Request, res: Response) => {
   const { id } = validateData(IDSchema, req.params);
-  const text = "delete from shifts where id=$1 returning *";
-  const response = await db.query(text, [id]);
+  const user = req.user;
+  if (!user) throw new HttpError("Please Log in.", 401);
+  const text = "delete from shifts where id=$1 and user_id=$2 returning *";
+  const response = await db.query(text, [id, user.id]);
   if (response.rowCount == 0) {
     throw new HttpError("Shift Not Found", 404);
   }
@@ -58,9 +67,11 @@ export const editShiftByID = async (req: Request, res: Response) => {
   });
   const id = data.params.id;
   const body = data.body;
-  const value = [body.shiftDate, body.shiftType, body.shiftHours, id];
+  const user = req.user;
+  if (!user) throw new HttpError("Please Log in.", 401);
+  const value = [body.shiftDate, body.shiftType, body.shiftHours, id, user.id];
   const text =
-    "update shifts set shift_date = $1, shift_type = $2, shift_hours = $3 where id=$4 returning *";
+    "update shifts set shift_date = $1, shift_type = $2, shift_hours = $3 where id=$4 and user_id=$5 returning *";
   const response = await db.query(text, value);
   if (response.rowCount == 0) {
     throw new HttpError("Shift Not Found", 404);
@@ -71,6 +82,8 @@ export const editShiftByID = async (req: Request, res: Response) => {
 export const getShiftsByPeriod = async (req: Request, res: Response) => {
   const validation = validateData(PeriodSchema, req.params);
   const data = validation.period.split("-");
+  const user = req.user;
+  if (!user) throw new HttpError("Please Log in.", 401);
   const [year, month, period] = data;
   const result = parseInt(period ?? "");
   const midPeriod = `${year}-${month}-16`;
@@ -79,7 +92,7 @@ export const getShiftsByPeriod = async (req: Request, res: Response) => {
   let dateFrom;
   let dateBefore;
   const text =
-    "select coalesce(sum(shift_hours), 0) as sum from shifts where shift_date >= $1 and shift_date < $2";
+    "select coalesce(sum(shift_hours), 0) as sum from shifts where shift_date >= $1 and shift_date < $2 and user_id=$3";
   if (result === 1) {
     dateFrom = `${year}-${month}-1`;
     dateBefore = midPeriod;
@@ -87,7 +100,7 @@ export const getShiftsByPeriod = async (req: Request, res: Response) => {
     dateFrom = midPeriod;
     dateBefore = `${nextYear}-${nextMonth}-1`;
   }
-  const response = await db.query(text, [dateFrom, dateBefore]);
+  const response = await db.query(text, [dateFrom, dateBefore, user.id]);
   res.status(200).json(response.rows);
 };
 
