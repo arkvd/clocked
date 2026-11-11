@@ -11,11 +11,11 @@ import {
   loginUser,
   registerUser,
 } from "./controllers/controller.js";
+import { PORT, ORIGIN } from "./config/env.js";
 const app = express();
-const PORT: number = parseInt(process.env.PORT || "3000", 10);
 
 app.use(express.json());
-app.use(cors({ origin: "http://localhost:5173" }));
+app.use(cors({ origin: ORIGIN }));
 
 app.post("/shifts", createShift);
 app.get("/shifts", getShifts);

@@ -12,8 +12,7 @@ import {
 } from "../schemas/schemas.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-
-const JWT_KEY = process.env.JWT_KEY || "mySecretKey";
+import { JWT_KEY } from "../config/env.js";
 
 export const createShift = async (req: Request, res: Response) => {
   const validation = BaseShiftSchema.safeParse(req.body);
