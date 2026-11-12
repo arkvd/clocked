@@ -53,3 +53,14 @@ export const authRequest = (
     body: JSON.stringify(reqBody),
   }
 }
+
+interface IPayload {
+  id: number
+  username: string
+}
+
+export const decodePayload = (token: string): IPayload => {
+  const base64Url = token.split(".")[1]
+  const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/")
+  return JSON.parse(window.atob(base64))
+}
