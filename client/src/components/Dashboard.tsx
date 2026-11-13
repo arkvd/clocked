@@ -3,20 +3,13 @@ import PayPeriod from "@/components/PayPeriod"
 import EditShiftDialog from "@/components/EditShiftDialog"
 import type { Shift, Period } from "@/types"
 import DisplayShifts from "@/components/DisplayShifts"
-import {
-  authRequest,
-  decodePayload,
-  getPeriod,
-  getPreviousPeriod,
-} from "@/utils"
-import AccountMenu from "./AccountMenu"
+import { authRequest, getPeriod, getPreviousPeriod } from "@/utils"
 
-interface TokenProps {
+interface DashboardProps {
   token: string
-  setToken: React.Dispatch<React.SetStateAction<string | null>>
 }
 
-export default function Dashboard({ token, setToken }: TokenProps) {
+export default function Dashboard({ token }: DashboardProps) {
   const [shifts, setShifts] = useState<Shift[] | null>(null)
   const [period, setPeriod] = useState<Period[] | null>(null)
   const [previousPeriod, setPreviousPeriod] = useState<Period[] | null>(null)
@@ -121,26 +114,11 @@ export default function Dashboard({ token, setToken }: TokenProps) {
     }
   }
 
-  const handleLogOut = () => {
-    localStorage.removeItem("token")
-    setToken(null)
-  }
-
-  const { username } = decodePayload(token)
-
   if (!period) return null
   if (!shifts) return null
 
   return (
-    <div className="min-h-svh bg-background text-foreground">
-      <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-xl items-center justify-between px-4 py-3">
-          <h1 className="text-[15px] font-semibold tracking-tight">Clocked</h1>
-          <div className="flex items-center gap-1">
-            <AccountMenu username={username} handleLogOut={handleLogOut} />
-          </div>
-        </div>
-      </header>
+    <>
       <main className="mx-auto flex max-w-xl flex-col gap-10 px-4 py-8">
         <section className="sticky top-10 z-0 -mx-4 flex flex-row justify-between bg-background/80 px-4 py-4 backdrop-blur-xl">
           {period.map((p) => {
@@ -172,6 +150,6 @@ export default function Dashboard({ token, setToken }: TokenProps) {
         setSelectedItem={setSelectedItem}
         handleHoursChange={handleHoursChange}
       />
-    </div>
+    </>
   )
 }
