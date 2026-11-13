@@ -15,7 +15,7 @@ export function App() {
     <Layout token={token} setToken={setToken}>
       <Routes>
         <Route path="/" element={<Dashboard token={token} />} />
-        <Route path="/approvals" element={<Approvals />} />
+        <Route path="/approvals" element={<Approvals token={token} />} />
       </Routes>
     </Layout>
   )
