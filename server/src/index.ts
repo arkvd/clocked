@@ -2,12 +2,14 @@ import express from "express";
 import cors from "cors";
 import { errorHandler } from "./middleware/errorHandler.js";
 import {
+  approveUserByID,
   createShift,
   deleteShiftByID,
   editShiftByID,
   getShiftByID,
   getShifts,
   getShiftsByPeriod,
+  getUsers,
   loginUser,
   registerUser,
 } from "./controllers/controller.js";
@@ -24,6 +26,8 @@ app.get("/shifts/:id", authenticateToken, getShiftByID);
 app.delete("/shifts/:id", authenticateToken, deleteShiftByID);
 app.put("/shifts/:id", authenticateToken, editShiftByID);
 app.get("/shifts/period/:period", authenticateToken, getShiftsByPeriod);
+app.get("/users", authenticateToken, getUsers);
+app.put("/users/approve/:id", authenticateToken, approveUserByID);
 app.post("/users/register", registerUser);
 app.post("/users/login", loginUser);
 

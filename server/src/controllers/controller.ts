@@ -149,3 +149,24 @@ export const loginUser = async (req: Request, res: Response) => {
     token: token,
   });
 };
+
+export const getUsers = async (req: Request, res: Response) => {
+  const user = req.user;
+  if (!user) throw new HttpError("Please Log in.", 401);
+  const text =
+    "select id, role, username, is_approved from users where role = $1";
+  const response = await db.query(text, ["user"]);
+  res.status(200).json(response.rows);
+};
+
+export const approveUserByID = async (req: Request, res: Response) => {
+  const { id } = validateData(IDSchema, req.params);
+  const text = `update users set is_approved = $1 where id = $2 returning username`;
+  const response = await db.query(text, [true, id]);
+  if (response.rowCount == 0) {
+    throw new HttpError("User Not Found", 404);
+  }
+  res.status(200).json({
+    message: `Successfully approved user: ${response.rows[0].username}`,
+  });
+};
