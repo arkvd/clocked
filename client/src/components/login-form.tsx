@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useState } from "react"
+import { CircleAlert } from "lucide-react"
 
 interface LoginFormProps {
   className?: string | null
@@ -12,7 +13,10 @@ interface LoginFormProps {
 
 interface IData {
   message: string
-  token: string
+  token?: string
+  error?: {
+    message: string
+  }
 }
 
 export default function LoginForm({
@@ -22,6 +26,7 @@ export default function LoginForm({
 }: LoginFormProps) {
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
+  const [errors, setErrors] = useState<string | null>(null)
 
   const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setUsername(e.target.value)
@@ -43,9 +48,12 @@ export default function LoginForm({
       }),
     })
 
-    if (!response.ok) throw new Error("Invalid username or password")
-
     const data: IData = await response.json()
+    if (!response.ok) {
+      return setErrors(data.error?.message ?? "")
+    }
+
+    if (!data.token) throw new Error("Something went wrong.")
     localStorage.setItem("token", data.token)
     setToken(data.token)
   }
@@ -76,6 +84,15 @@ export default function LoginForm({
                 onChange={handleUsernameChange}
                 required
               />
+              {errors && (
+                <p
+                  role="alert"
+                  className="flex items-center gap-2 text-[13px] text-destructive"
+                >
+                  <CircleAlert className="size-4 shrink-0" />
+                  {errors}
+                </p>
+              )}
             </Field>
             <Field>
               <FieldLabel htmlFor="password">Password</FieldLabel>
@@ -86,6 +103,15 @@ export default function LoginForm({
                 onChange={handlePasswordChange}
                 required
               />
+              {errors && (
+                <p
+                  role="alert"
+                  className="flex items-center gap-2 text-[13px] text-destructive"
+                >
+                  <CircleAlert className="size-4 shrink-0" />
+                  {errors}
+                </p>
+              )}
             </Field>
             <Button type="submit" className="w-full">
               Log in

@@ -57,6 +57,7 @@ export const authRequest = (
 interface IPayload {
   id: number
   username: string
+  role: "role" | "admin"
 }
 
 export const decodePayload = (token: string): IPayload => {
