@@ -2,7 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import { JWT_KEY } from "../config/env.js";
 import jwt from "jsonwebtoken";
 import { HttpError } from "./errorHandler.js";
-import { TokenSchema } from "../schemas/schemas.js";
+import { TokenPayloadSchema } from "../schemas/schemas.js";
 import { validateData } from "../utils/utils.js";
 
 export function authenticateToken(
@@ -20,7 +20,7 @@ export function authenticateToken(
         "Your session expired or is invalid. Please log in again.",
         401,
       );
-    req.user = validateData(TokenSchema, user, 401);
+    req.user = validateData(TokenPayloadSchema, user, 401);
     next();
   });
 }

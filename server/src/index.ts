@@ -15,6 +15,7 @@ import {
 } from "./controllers/controller.js";
 import { PORT, ORIGIN } from "./config/env.js";
 import { authenticateToken } from "./middleware/authToken.js";
+import { requireAdmin } from "./middleware/requireAdmin.js";
 const app = express();
 
 app.use(express.json());
@@ -26,8 +27,8 @@ app.get("/shifts/:id", authenticateToken, getShiftByID);
 app.delete("/shifts/:id", authenticateToken, deleteShiftByID);
 app.put("/shifts/:id", authenticateToken, editShiftByID);
 app.get("/shifts/period/:period", authenticateToken, getShiftsByPeriod);
-app.get("/users", authenticateToken, getUsers);
-app.put("/users/approve/:id", authenticateToken, approveUserByID);
+app.get("/users", authenticateToken, requireAdmin, getUsers);
+app.put("/users/approve/:id", authenticateToken, requireAdmin, approveUserByID);
 app.post("/users/register", registerUser);
 app.post("/users/login", loginUser);
 

@@ -105,7 +105,7 @@ export const getShiftsByPeriod = async (req: Request, res: Response) => {
 };
 
 const userExists = async (name: string) => {
-  const text = `select id, username, password_hash from users where username = $1;`;
+  const text = `select id, username, password_hash, is_approved from users where username = $1;`;
   const response = await db.query(text, [name]);
   return response.rows[0] ?? null;
 };
@@ -138,9 +138,12 @@ export const loginUser = async (req: Request, res: Response) => {
   const isMatch = await bcrypt.compare(password, user.password_hash);
   if (!isMatch) throw new HttpError("Invalid username or password.", 401);
 
+  if (!user.is_approved) throw new HttpError("Approval is pending..", 403);
+
   const payload = {
     id: user.id,
     username: user.username,
+    role: user.role,
   };
   const token = jwt.sign(payload, JWT_KEY, { expiresIn: "365d" });
 

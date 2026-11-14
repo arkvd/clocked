@@ -30,7 +30,8 @@ export const CredentialsSchema = z.object({
   password: z.string().min(8).max(72),
 });
 
-export const TokenSchema = z.object({
+export const TokenPayloadSchema = z.object({
   id: z.number(),
   username: z.string().min(4).max(50),
+  role: z.enum(["user", "admin"]).default("user"),
 });
