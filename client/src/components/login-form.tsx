@@ -30,9 +30,11 @@ export default function LoginForm({
 
   const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setUsername(e.target.value)
+    setErrors(null)
   }
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setPassword(e.target.value)
+    setErrors(null)
   }
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -61,7 +63,7 @@ export default function LoginForm({
   return (
     <div
       className={cn(
-        "flex min-h-svh items-center justify-center bg-background px-4",
+        "flex min-h-svh items-start justify-center bg-background px-4 pt-[18vh]",
         className
       )}
       {...props}
@@ -84,15 +86,6 @@ export default function LoginForm({
                 onChange={handleUsernameChange}
                 required
               />
-              {errors && (
-                <p
-                  role="alert"
-                  className="flex items-center gap-2 text-[13px] text-destructive"
-                >
-                  <CircleAlert className="size-4 shrink-0" />
-                  {errors}
-                </p>
-              )}
             </Field>
             <Field>
               <FieldLabel htmlFor="password">Password</FieldLabel>
@@ -103,19 +96,20 @@ export default function LoginForm({
                 onChange={handlePasswordChange}
                 required
               />
-              {errors && (
-                <p
-                  role="alert"
-                  className="flex items-center gap-2 text-[13px] text-destructive"
-                >
-                  <CircleAlert className="size-4 shrink-0" />
-                  {errors}
-                </p>
-              )}
             </Field>
             <Button type="submit" className="w-full">
               Log in
             </Button>
+            <p
+              role="alert"
+              className={cn(
+                "flex min-h-5 items-center gap-2 rounded-md text-[13px] text-destructive",
+                !errors && "invisible"
+              )}
+            >
+              <CircleAlert className="size-4 shrink-0" />
+              {errors}
+            </p>
           </FieldGroup>
         </form>
 
