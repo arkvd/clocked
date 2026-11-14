@@ -5,8 +5,9 @@ import { incrementMonth, incrementYear, validateData } from "../utils/utils.js";
 import {
   BaseShiftSchema,
   IDSchema,
+  LoginSchema,
   PeriodSchema,
-  CredentialsSchema,
+  RegisterSchema,
   RequestSchema,
 } from "../schemas/schemas.js";
 import bcrypt from "bcrypt";
@@ -111,7 +112,7 @@ const userExists = async (name: string) => {
 };
 
 export const registerUser = async (req: Request, res: Response) => {
-  const data = validateData(CredentialsSchema, req.body);
+  const data = validateData(RegisterSchema, req.body);
   const { username, password } = data;
   const user = await userExists(username);
   if (user)
@@ -129,7 +130,7 @@ export const registerUser = async (req: Request, res: Response) => {
 };
 
 export const loginUser = async (req: Request, res: Response) => {
-  const data = validateData(CredentialsSchema, req.body);
+  const data = validateData(LoginSchema, req.body);
   const { username, password } = data;
 
   const user = await userExists(username);
