@@ -3,7 +3,14 @@ import PayPeriod from "@/components/PayPeriod"
 import EditShiftDialog from "@/components/EditShiftDialog"
 import type { Shift, Period } from "@/types"
 import DisplayShifts from "@/components/DisplayShifts"
-import { authRequest, getPeriod, getPreviousPeriod } from "@/utils"
+import {
+  authRequest,
+  getNextPeriod,
+  getPeriod,
+  getPreviousPeriod,
+} from "@/utils"
+import { Button } from "./ui/button"
+import { ChevronLeft, ChevronRight } from "lucide-react"
 
 interface DashboardProps {
   token: string
@@ -11,13 +18,16 @@ interface DashboardProps {
 
 export default function Dashboard({ token }: DashboardProps) {
   const [shifts, setShifts] = useState<Shift[] | null>(null)
-  const [period, setPeriod] = useState<Period[] | null>(null)
-  const [previousPeriod, setPreviousPeriod] = useState<Period[] | null>(null)
+  const [sum, setSum] = useState<number | null>(null)
+  const [currentPeriod, setCurrentPeriod] = useState<string | null>(getPeriod())
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false)
   const [selectedItem, setSelectedItem] = useState<Shift | null>(null)
 
   const fetchShifts = async () => {
-    const response = await fetch("/api/shifts", authRequest("GET", token))
+    const response = await fetch(
+      `/api/shifts/period/${currentPeriod}/list`,
+      authRequest("GET", token)
+    )
 
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`)
@@ -26,34 +36,25 @@ export default function Dashboard({ token }: DashboardProps) {
     setShifts(data)
   }
 
-  const fetchPeriod = async () => {
-    const currentPeriod = getPeriod()
-    const previousPeriod = getPreviousPeriod()
-    const periods = [currentPeriod, previousPeriod]
-
-    const responses = await Promise.all(
-      periods.map((period) =>
-        fetch(`/api/shifts/period/${period}`, authRequest("GET", token))
-      )
+  const fetchPeriodSum = async () => {
+    const response = await fetch(
+      `/api/shifts/period/${currentPeriod}/sum`,
+      authRequest("GET", token)
     )
 
-    responses.forEach((response) => {
-      if (!response.ok) {
-        throw new Error(`HTTP error! Status: ${response.status}`)
-      }
-    })
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`)
+    }
 
-    const data = await Promise.all<Period[]>(responses.map((res) => res.json()))
-    const [current, previous] = data
-    setPeriod(current)
-    setPreviousPeriod(previous)
+    const data: Period = await response.json()
+    setSum(data.sum)
   }
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchShifts()
-    fetchPeriod()
-  }, [])
+    fetchPeriodSum()
+  }, [currentPeriod])
 
   const handleDelete = async (id: number) => {
     const response = await fetch(
@@ -71,7 +72,7 @@ export default function Dashboard({ token }: DashboardProps) {
     }
 
     removeShift(id)
-    fetchPeriod()
+    fetchPeriodSum()
   }
 
   const handleSelectedItem = (item: Shift) => {
@@ -108,32 +109,54 @@ export default function Dashboard({ token }: DashboardProps) {
       await response.json()
       setIsDialogOpen(false)
       fetchShifts()
-      fetchPeriod()
+      fetchPeriodSum()
     } catch (error) {
       console.error(error)
     }
   }
 
-  if (!period) return null
+  const handleLeftArrow = () =>
+    setCurrentPeriod(getPreviousPeriod(currentPeriod ?? ""))
+
+  const handleRightArrow = () =>
+    setCurrentPeriod(getNextPeriod(currentPeriod ?? ""))
+
+  if (sum === null) return null
   if (!shifts) return null
 
   return (
     <>
-      <main className="mx-auto flex max-w-xl flex-col gap-10 px-4 py-8">
-        <section className="sticky top-10 z-0 -mx-4 flex flex-row justify-between bg-background/80 px-4 py-4 backdrop-blur-xl">
-          {period.map((p) => {
-            return <PayPeriod sum={p.sum} title="Current" key={p.sum} />
-          })}
-          {previousPeriod?.map((p) => {
-            return (
-              <PayPeriod
-                sum={p.sum}
-                title="Previous"
-                key={p.sum}
-                className="text-xl"
-              />
-            )
-          })}
+      <main className="mx-auto flex max-w-xl flex-col gap-2 px-4 py-4">
+        <div className="flex items-center justify-between">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 text-muted-foreground hover:text-foreground"
+            onClick={handleLeftArrow}
+          >
+            <ChevronLeft className="size-6" />
+            <span className="sr-only">Previous pay period</span>
+          </Button>
+
+          <div className="flex flex-col items-center">
+            <span className="text-[15px] font-medium tabular-nums">
+              {currentPeriod}
+            </span>
+            {/* <span className="text-[13px] text-muted-foreground">2026</span> */}
+          </div>
+
+          <Button
+            variant="ghost"
+            size="icon"
+            className="size-8 text-muted-foreground hover:text-foreground"
+            onClick={handleRightArrow}
+          >
+            <ChevronRight className="size-6" />
+            <span className="sr-only">Next pay period</span>
+          </Button>
+        </div>
+        <section className="sticky top-10 z-0 -mx-4 flex flex-row justify-between bg-background/80 px-4 py-6 backdrop-blur-xl">
+          <PayPeriod sum={sum} title="Current" key={sum} />
         </section>
         <DisplayShifts
           shifts={shifts}

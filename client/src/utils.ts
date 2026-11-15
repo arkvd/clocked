@@ -21,22 +21,40 @@ export function getPeriod() {
   return `${year}-${(month + 1).toString().padStart(2, "0")}-${period}`
 }
 
-export function getPreviousPeriod() {
-  const now = new Date()
-  const today = now.getDate()
-  let year = now.getFullYear()
-  const thisMonth = now.getMonth() + 1
+export function getPreviousPeriod(current: string) {
+  const currentDate = current.split("-")
+  const period = Number(currentDate[2])
+  let year = Number(currentDate[0])
+  const month = Number(currentDate[1])
 
-  if (today >= 16) {
-    return `${year}-${thisMonth.toString().padStart(2, "0")}-1`
+  if (period == 2) {
+    return `${year}-${month.toString().padStart(2, "0")}-1`
   }
 
-  let lastMonth = thisMonth - 1
+  let lastMonth = month - 1
   if (lastMonth === 0) {
     lastMonth = 12
     year = year - 1
   }
   return `${year}-${lastMonth.toString().padStart(2, "0")}-2`
+}
+
+export function getNextPeriod(current: string) {
+  const currentDate = current.split("-")
+  let year = Number(currentDate[0])
+  const month = Number(currentDate[1])
+  const period = Number(currentDate[2])
+
+  if (period == 1) {
+    return `${year}-${month.toString().padStart(2, "0")}-2`
+  }
+
+  let nextMonth = month + 1
+  if (nextMonth === 13) {
+    nextMonth = 1
+    year = year + 1
+  }
+  return `${year}-${nextMonth.toString().padStart(2, "0")}-1`
 }
 
 export const authRequest = (
@@ -57,7 +75,7 @@ export const authRequest = (
 interface IPayload {
   id: number
   username: string
-  role: "role" | "admin"
+  role: "user" | "admin"
 }
 
 export const decodePayload = (token: string): IPayload => {
