@@ -27,3 +27,21 @@ export function incrementYear(year: string, period: string, nextMonth: number) {
     nextYear = currentYear + 1;
   return nextYear;
 }
+
+export function getPeriodRange(data: string[]) {
+  const [year, month, period] = data;
+  const result = parseInt(period ?? "");
+  const midPeriod = `${year}-${month}-16`;
+  const nextMonth = incrementMonth(month ?? "");
+  const nextYear = incrementYear(year ?? "", period ?? "", nextMonth);
+  let dateFrom;
+  let dateBefore;
+  if (result === 1) {
+    dateFrom = `${year}-${month}-1`;
+    dateBefore = midPeriod;
+  } else {
+    dateFrom = midPeriod;
+    dateBefore = `${nextYear}-${nextMonth}-1`;
+  }
+  return [dateFrom, dateBefore];
+}
