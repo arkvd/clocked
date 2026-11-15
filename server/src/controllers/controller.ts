@@ -1,7 +1,7 @@
 import { type Request, type Response } from "express";
 import { HttpError } from "../middleware/errorHandler.js";
 import { db } from "../config/db.js";
-import { incrementMonth, incrementYear, validateData } from "../utils/utils.js";
+import { getPeriodRange, validateData } from "../utils/utils.js";
 import {
   BaseShiftSchema,
   IDSchema,
@@ -80,27 +80,26 @@ export const editShiftByID = async (req: Request, res: Response) => {
   res.status(200).json({ message: "Shift Updated." });
 };
 
+export const getShiftsSumByPeriod = async (req: Request, res: Response) => {
+  const validation = validateData(PeriodSchema, req.params);
+  const data = validation.period.split("-");
+  const user = req.user;
+  if (!user) throw new HttpError("Please Log in.", 401);
+  const [dateFrom, dateBefore] = getPeriodRange(data);
+  const text =
+    "select coalesce(sum(shift_hours), 0) as sum from shifts where shift_date >= $1 and shift_date < $2 and user_id=$3";
+  const response = await db.query(text, [dateFrom, dateBefore, user.id]);
+  res.status(200).json(response.rows[0]);
+};
+
 export const getShiftsByPeriod = async (req: Request, res: Response) => {
   const validation = validateData(PeriodSchema, req.params);
   const data = validation.period.split("-");
   const user = req.user;
   if (!user) throw new HttpError("Please Log in.", 401);
-  const [year, month, period] = data;
-  const result = parseInt(period ?? "");
-  const midPeriod = `${year}-${month}-16`;
-  const nextMonth = incrementMonth(month ?? "");
-  const nextYear = incrementYear(year ?? "", period ?? "", nextMonth);
-  let dateFrom;
-  let dateBefore;
+  const [dateFrom, dateBefore] = getPeriodRange(data);
   const text =
-    "select coalesce(sum(shift_hours), 0) as sum from shifts where shift_date >= $1 and shift_date < $2 and user_id=$3";
-  if (result === 1) {
-    dateFrom = `${year}-${month}-1`;
-    dateBefore = midPeriod;
-  } else {
-    dateFrom = midPeriod;
-    dateBefore = `${nextYear}-${nextMonth}-1`;
-  }
+    "select * from shifts where shift_date >= $1 and shift_date < $2 and user_id=$3 order by shift_date asc";
   const response = await db.query(text, [dateFrom, dateBefore, user.id]);
   res.status(200).json(response.rows);
 };

@@ -9,6 +9,7 @@ import {
   getShiftByID,
   getShifts,
   getShiftsByPeriod,
+  getShiftsSumByPeriod,
   getUsers,
   loginUser,
   registerUser,
@@ -26,7 +27,8 @@ app.get("/shifts", authenticateToken, getShifts);
 app.get("/shifts/:id", authenticateToken, getShiftByID);
 app.delete("/shifts/:id", authenticateToken, deleteShiftByID);
 app.put("/shifts/:id", authenticateToken, editShiftByID);
-app.get("/shifts/period/:period", authenticateToken, getShiftsByPeriod);
+app.get("/shifts/period/:period/sum", authenticateToken, getShiftsSumByPeriod);
+app.get("/shifts/period/:period/list", authenticateToken, getShiftsByPeriod);
 app.get("/users", authenticateToken, requireAdmin, getUsers);
 app.put("/users/approve/:id", authenticateToken, requireAdmin, approveUserByID);
 app.post("/users/register", registerUser);
