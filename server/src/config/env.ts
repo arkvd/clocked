@@ -7,6 +7,6 @@ function required(name: string): string {
 }
 
 export const JWT_KEY = required("ACCESS_JWT_KEY");
-export const DATABASE = required("DATABASE");
+export const DATABASE = required("DATABASE_URL");
 export const PORT = parseInt(process.env.PORT ?? "3000", 10);
 export const ORIGIN = process.env.ORIGIN ?? "http://localhost:5173";
