@@ -105,7 +105,7 @@ export const getShiftsByPeriod = async (req: Request, res: Response) => {
 };
 
 const userExists = async (name: string) => {
-  const text = `select id, username, password_hash, is_approved from users where username = $1;`;
+  const text = `select * from users where username = $1;`;
   const response = await db.query(text, [name]);
   return response.rows[0] ?? null;
 };
