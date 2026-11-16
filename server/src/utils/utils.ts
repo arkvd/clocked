@@ -1,4 +1,4 @@
-import { z, prettifyError } from "zod";
+import { z } from "zod";
 import { HttpError } from "../middleware/errorHandler.js";
 
 export function validateData<T>(
@@ -8,7 +8,7 @@ export function validateData<T>(
 ) {
   const validation = schema.safeParse(data);
   if (!validation.success) {
-    throw new HttpError(prettifyError(validation.error), status);
+    throw new HttpError(`${validation.error.issues[0]?.message}`, status);
   }
   return validation.data;
 }
