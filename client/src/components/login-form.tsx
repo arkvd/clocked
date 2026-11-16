@@ -4,6 +4,7 @@ import { Field, FieldGroup, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { useState } from "react"
 import { CircleAlert } from "lucide-react"
+import { Link } from "react-router"
 
 interface LoginFormProps {
   className?: string | null
@@ -115,12 +116,12 @@ export default function LoginForm({
 
         <p className="text-center text-[13px] text-muted-foreground">
           No account?{" "}
-          <a
-            href="#"
+          <Link
+            to="/signup"
             className="text-foreground underline-offset-4 hover:underline"
           >
             Sign up
-          </a>
+          </Link>
         </p>
       </div>
     </div>
