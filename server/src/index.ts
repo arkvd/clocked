@@ -18,21 +18,32 @@ import { PORT, ORIGIN } from "./config/env.js";
 import { authenticateToken } from "./middleware/authToken.js";
 import { requireAdmin } from "./middleware/requireAdmin.js";
 const app = express();
+const router = express.Router();
 
 app.use(express.json());
 app.use(cors({ origin: ORIGIN }));
+app.use("/api", router);
 
-app.post("/shifts", authenticateToken, createShift);
-app.get("/shifts", authenticateToken, getShifts);
-app.get("/shifts/:id", authenticateToken, getShiftByID);
-app.delete("/shifts/:id", authenticateToken, deleteShiftByID);
-app.put("/shifts/:id", authenticateToken, editShiftByID);
-app.get("/shifts/period/:period/sum", authenticateToken, getShiftsSumByPeriod);
-app.get("/shifts/period/:period/list", authenticateToken, getShiftsByPeriod);
-app.get("/users", authenticateToken, requireAdmin, getUsers);
-app.put("/users/approve/:id", authenticateToken, requireAdmin, approveUserByID);
-app.post("/users/register", registerUser);
-app.post("/users/login", loginUser);
+router.post("/shifts", authenticateToken, createShift);
+router.get("/shifts", authenticateToken, getShifts);
+router.get("/shifts/:id", authenticateToken, getShiftByID);
+router.delete("/shifts/:id", authenticateToken, deleteShiftByID);
+router.put("/shifts/:id", authenticateToken, editShiftByID);
+router.get(
+  "/shifts/period/:period/sum",
+  authenticateToken,
+  getShiftsSumByPeriod,
+);
+router.get("/shifts/period/:period/list", authenticateToken, getShiftsByPeriod);
+router.get("/users", authenticateToken, requireAdmin, getUsers);
+router.put(
+  "/users/approve/:id",
+  authenticateToken,
+  requireAdmin,
+  approveUserByID,
+);
+router.post("/users/register", registerUser);
+router.post("/users/login", loginUser);
 
 app.use(errorHandler);
 
