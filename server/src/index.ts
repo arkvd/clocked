@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import path from "path";
 import { errorHandler } from "./middleware/errorHandler.js";
 import {
   approveUserByID,
@@ -17,12 +18,21 @@ import {
 import { PORT, ORIGIN } from "./config/env.js";
 import { authenticateToken } from "./middleware/authToken.js";
 import { requireAdmin } from "./middleware/requireAdmin.js";
+import { fileURLToPath } from "url";
+import { dirname } from "path";
+
 const app = express();
 const router = express.Router();
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const clientDist = path.join(__dirname, "..", "..", "client", "dist");
 
 app.use(express.json());
 app.use(cors({ origin: ORIGIN }));
 app.use("/api", router);
+app.use(express.static(clientDist));
+app.get("/{*splat}", (_req, res) => {
+  res.sendFile(path.join(clientDist, "index.html"));
+});
 
 router.post("/shifts", authenticateToken, createShift);
 router.get("/shifts", authenticateToken, getShifts);
