@@ -19,7 +19,9 @@ interface DashboardProps {
 export default function Dashboard({ token }: DashboardProps) {
   const [shifts, setShifts] = useState<Shift[] | null>(null)
   const [sum, setSum] = useState<number | null>(null)
-  const [currentPeriod, setCurrentPeriod] = useState<string | null>(getPeriod())
+  const [currentPeriod, setCurrentPeriod] = useState<string | null>(
+    getPeriod(new Date())
+  )
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false)
   const [selectedItem, setSelectedItem] = useState<Shift | null>(null)
 
@@ -137,14 +139,11 @@ export default function Dashboard({ token }: DashboardProps) {
             <ChevronLeft className="size-6" />
             <span className="sr-only">Previous pay period</span>
           </Button>
-
           <div className="flex flex-col items-center">
             <span className="text-[15px] font-medium tabular-nums">
               {currentPeriod}
             </span>
-            {/* <span className="text-[13px] text-muted-foreground">2026</span> */}
           </div>
-
           <Button
             variant="ghost"
             size="icon"

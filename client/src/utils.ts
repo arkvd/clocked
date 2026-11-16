@@ -11,8 +11,8 @@ export function formatDate(date: string) {
   return dateObject.toLocaleDateString(undefined, options)
 }
 
-export function getPeriod() {
-  const today = new Date().getDate()
+export function getPeriod(date: Date) {
+  const today = date.getDate()
   const year = new Date().getFullYear()
   const month = new Date().getMonth()
   let period
