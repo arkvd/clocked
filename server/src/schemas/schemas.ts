@@ -26,13 +26,20 @@ export const PeriodSchema = z.object({
 });
 
 export const RegisterSchema = z.object({
-  username: z.string().min(4).max(50),
-  password: z.string().min(8).max(72),
+  username: z
+    .string("Enter a username.")
+    .toLowerCase()
+    .min(4, "Username must be at least 4 characters.")
+    .max(50, "Username can be at most 50 characters."),
+  password: z
+    .string("Enter a password.")
+    .min(8, "Password must be at least 8 characters.")
+    .max(72, "Password can be at most 72 characters."),
 });
 
 export const LoginSchema = z.object({
-  username: z.string().nonempty(),
-  password: z.string().nonempty(),
+  username: z.string().toLowerCase().nonempty("Enter a username."),
+  password: z.string().nonempty("Enter a password."),
 });
 
 export const TokenPayloadSchema = z.object({
