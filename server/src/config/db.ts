@@ -7,5 +7,5 @@ pg.types.setTypeParser(pg.types.builtins.INT8, (val) => Number(val));
 const { Pool } = pg;
 
 export const db = new Pool({
-  database: DATABASE,
+  connectionString: DATABASE,
 });
