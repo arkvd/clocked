@@ -8,4 +8,7 @@ const { Pool } = pg;
 
 export const db = new Pool({
   connectionString: DATABASE,
+  ssl: {
+    rejectUnauthorized: false,
+  },
 });
