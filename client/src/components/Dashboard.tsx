@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react"
 import PayPeriod from "@/components/PayPeriod"
 import EditShiftDialog from "@/components/EditShiftDialog"
-import type { Shift, Period } from "@/types"
+import type { Shift, Period, IError } from "@/types"
 import DisplayShifts from "@/components/DisplayShifts"
 import {
   authRequest,
@@ -11,6 +11,7 @@ import {
 } from "@/utils"
 import { Button } from "./ui/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
+import { toast } from "sonner"
 
 interface DashboardProps {
   token: string
@@ -59,22 +60,31 @@ export default function Dashboard({ token }: DashboardProps) {
   }, [currentPeriod])
 
   const handleDelete = async (id: number) => {
-    const response = await fetch(
-      `/api/shifts/${id}`,
-      authRequest("DELETE", token)
-    )
-    if (!response.ok) {
-      throw new Error(`HTTP error! Status: ${response.status}`)
-    }
-
-    const removeShift = (id: number) => {
-      setShifts((prevShifts) =>
-        (prevShifts ?? []).filter((item) => item.id !== id)
+    try {
+      const response = await fetch(
+        `/api/shifts/${id}`,
+        authRequest("DELETE", token)
       )
-    }
 
-    removeShift(id)
-    fetchPeriodSum()
+      const data: IError = await response.json()
+      if (!response.ok) {
+        toast.error(data.error?.message ?? "Couldn't delete the shift")
+        return
+      }
+
+      const removeShift = (id: number) => {
+        setShifts((prevShifts) =>
+          (prevShifts ?? []).filter((item) => item.id !== id)
+        )
+      }
+
+      removeShift(id)
+      fetchPeriodSum()
+      toast.success("Deleted the shift")
+    } catch (error) {
+      toast.error(`Couldn't reach the server. Try again.`)
+      console.error(error)
+    }
   }
 
   const handleSelectedItem = (item: Shift) => {
@@ -106,13 +116,18 @@ export default function Dashboard({ token }: DashboardProps) {
         authRequest("PUT", token, jsonBody)
       )
 
-      if (!response.ok) throw new Error("Network response was not ok")
+      const data: IError = await response.json()
+      if (!response.ok) {
+        toast.error(data.error?.message ?? "Couldn't update the shift")
+        return
+      }
 
-      await response.json()
       setIsDialogOpen(false)
       fetchShifts()
       fetchPeriodSum()
+      toast.success("Shift updated.")
     } catch (error) {
+      toast.error(`Couldn't reach the server. Try again.`)
       console.error(error)
     }
   }

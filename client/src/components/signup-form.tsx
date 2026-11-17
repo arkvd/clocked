@@ -10,6 +10,7 @@ import {
 import { cn } from "@/lib/utils"
 import { Link, useNavigate } from "react-router"
 import { useState } from "react"
+import { toast } from "sonner"
 
 export function SignupForm() {
   const [username, setUsername] = useState("")
@@ -30,23 +31,30 @@ export function SignupForm() {
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
 
-    const response = await fetch("/api/users/register", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        username: username,
-        password: password,
-      }),
-    })
+    try {
+      const response = await fetch("/api/users/register", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: username,
+          password: password,
+        }),
+      })
 
-    const data = await response.json()
-    if (!response.ok) {
-      // return setErrors(data.error?.message ?? "")
-      return setErrors(data.error.message ?? "")
+      const data = await response.json()
+      if (!response.ok) {
+        return setErrors(data.error?.message ?? "Something went wrong")
+      }
+      navigate("/", { replace: true })
+      toast.success(
+        "Account created. You can log in once an admin approves it."
+      )
+    } catch (error) {
+      console.error(error)
+      toast.error(`Couldn't reach the server. Try again.`)
     }
-    navigate("/", { replace: true })
   }
 
   return (

@@ -5,6 +5,14 @@ export interface Shift {
   shift_hours: number
 }
 
+export interface IError {
+  message: string
+  token?: string
+  error?: {
+    message: string
+  }
+}
+
 export interface Period {
   sum: number
 }

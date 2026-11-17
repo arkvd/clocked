@@ -5,19 +5,13 @@ import { Input } from "@/components/ui/input"
 import { useState } from "react"
 import { CircleAlert } from "lucide-react"
 import { Link } from "react-router"
+import type { IError } from "@/types"
+import { toast } from "sonner"
 
 interface LoginFormProps {
   className?: string | null
   setToken: React.Dispatch<React.SetStateAction<string | null>>
   props?: React.ComponentProps<"div">
-}
-
-interface IData {
-  message: string
-  token?: string
-  error?: {
-    message: string
-  }
 }
 
 export default function LoginForm({
@@ -39,26 +33,30 @@ export default function LoginForm({
   }
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
+    try {
+      const response = await fetch("/api/users/login", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          username: username,
+          password: password,
+        }),
+      })
 
-    const response = await fetch("/api/users/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        username: username,
-        password: password,
-      }),
-    })
+      const data: IError = await response.json()
+      if (!response.ok) {
+        return setErrors(data.error?.message ?? "Something went wrong")
+      }
 
-    const data: IData = await response.json()
-    if (!response.ok) {
-      return setErrors(data.error?.message ?? "")
+      if (!data.token) return toast.error("Something went wrong.")
+      localStorage.setItem("token", data.token)
+      setToken(data.token)
+    } catch (error) {
+      console.error(error)
+      toast.error(`Couldn't reach the server. Try again.`)
     }
-
-    if (!data.token) throw new Error("Something went wrong.")
-    localStorage.setItem("token", data.token)
-    setToken(data.token)
   }
 
   return (
