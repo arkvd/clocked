@@ -3,12 +3,7 @@ import PayPeriod from "@/components/PayPeriod"
 import EditShiftDialog from "@/components/EditShiftDialog"
 import type { Shift, Period, IError } from "@/types"
 import DisplayShifts from "@/components/DisplayShifts"
-import {
-  authRequest,
-  getNextPeriod,
-  getPeriod,
-  getPreviousPeriod,
-} from "@/utils"
+import { authRequest, getPeriod } from "@/utils"
 import { Button } from "./ui/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { toast } from "sonner"
@@ -20,23 +15,24 @@ interface DashboardProps {
 export default function Dashboard({ token }: DashboardProps) {
   const [shifts, setShifts] = useState<Shift[] | null>(null)
   const [sum, setSum] = useState<number | null>(null)
+  const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false)
+  const [selectedItem, setSelectedItem] = useState<Shift | null>(null)
+  const [periodKeys, setPeriodKeys] = useState<string[]>([])
   const [currentPeriod, setCurrentPeriod] = useState<string | null>(
     getPeriod(new Date())
   )
-  const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false)
-  const [selectedItem, setSelectedItem] = useState<Shift | null>(null)
 
   const fetchShifts = async () => {
     const response = await fetch(
       `/api/shifts/period/${currentPeriod}/list`,
       authRequest("GET", token)
     )
-
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`)
     }
     const data: Shift[] = await response.json()
     setShifts(data)
+    fetchAllShifts()
   }
 
   const fetchPeriodSum = async () => {
@@ -44,13 +40,31 @@ export default function Dashboard({ token }: DashboardProps) {
       `/api/shifts/period/${currentPeriod}/sum`,
       authRequest("GET", token)
     )
-
     if (!response.ok) {
       throw new Error(`HTTP error! Status: ${response.status}`)
     }
-
     const data: Period = await response.json()
     setSum(data.sum)
+  }
+
+  const fetchAllShifts = async () => {
+    const response = await fetch(`/api/shifts`, authRequest("GET", token))
+    if (!response.ok) {
+      throw new Error(`HTTP error! Status: ${response.status}`)
+    }
+    const data: Shift[] = await response.json()
+    const shiftsByPeriod = new Map<string, string[]>()
+    data.forEach((shift) => {
+      const period = getPeriod(new Date(shift.shift_date))
+      if (!shiftsByPeriod.get(period)) shiftsByPeriod.set(period, [])
+      shiftsByPeriod.get(period)?.push(shift.shift_date)
+    })
+    const today = getPeriod(new Date())
+    if (shiftsByPeriod.has(today)) {
+      setPeriodKeys([...shiftsByPeriod.keys()])
+    } else {
+      setPeriodKeys([...shiftsByPeriod.keys(), today])
+    }
   }
 
   useEffect(() => {
@@ -65,19 +79,16 @@ export default function Dashboard({ token }: DashboardProps) {
         `/api/shifts/${id}`,
         authRequest("DELETE", token)
       )
-
       const data: IError = await response.json()
       if (!response.ok) {
         toast.error(data.error?.message ?? "Couldn't delete the shift")
         return
       }
-
       const removeShift = (id: number) => {
         setShifts((prevShifts) =>
           (prevShifts ?? []).filter((item) => item.id !== id)
         )
       }
-
       removeShift(id)
       fetchPeriodSum()
       toast.success("Deleted the shift")
@@ -104,7 +115,6 @@ export default function Dashboard({ token }: DashboardProps) {
 
   const handleSubmit = async (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
-
     try {
       const jsonBody = {
         shiftDate: selectedItem?.shift_date,
@@ -115,13 +125,11 @@ export default function Dashboard({ token }: DashboardProps) {
         `/api/shifts/${selectedItem?.id}`,
         authRequest("PUT", token, jsonBody)
       )
-
       const data: IError = await response.json()
       if (!response.ok) {
         toast.error(data.error?.message ?? "Couldn't update the shift")
         return
       }
-
       setIsDialogOpen(false)
       fetchShifts()
       fetchPeriodSum()
@@ -132,11 +140,19 @@ export default function Dashboard({ token }: DashboardProps) {
     }
   }
 
-  const handleLeftArrow = () =>
-    setCurrentPeriod(getPreviousPeriod(currentPeriod ?? ""))
+  const handleLeftArrow = () => {
+    const current = periodKeys.indexOf(currentPeriod ?? "") - 1
+    if (current !== -1) {
+      setCurrentPeriod(periodKeys[current])
+    }
+  }
 
-  const handleRightArrow = () =>
-    setCurrentPeriod(getNextPeriod(currentPeriod ?? ""))
+  const handleRightArrow = () => {
+    const current = periodKeys.indexOf(currentPeriod ?? "") + 1
+    if (current !== periodKeys.length) {
+      setCurrentPeriod(periodKeys[current])
+    }
+  }
 
   if (sum === null) return null
   if (!shifts) return null

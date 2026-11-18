@@ -13,8 +13,8 @@ export function formatDate(date: string) {
 
 export function getPeriod(date: Date) {
   const today = date.getDate()
-  const year = new Date().getFullYear()
-  const month = new Date().getMonth()
+  const year = date.getFullYear()
+  const month = date.getMonth()
   let period
   if (today >= 16) period = 2
   else period = 1
