@@ -12,6 +12,7 @@ import {
   SheetContent,
   SheetHeader,
   SheetTitle,
+  SheetClose,
 } from "@/components/ui/sheet"
 import { NavLink } from "react-router"
 import { cn } from "@/lib/utils"
@@ -41,7 +42,7 @@ export default function Sidebar() {
     },
     {
       path: "/setup-shortcut",
-      title: "Set Up Shorcut",
+      title: "Set up Shorcut",
       className:
         "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium text-foreground",
       icon: Smartphone,
@@ -65,25 +66,26 @@ export default function Sidebar() {
             Clocked
           </SheetTitle>
         </SheetHeader>
-
         <nav className="flex flex-col gap-0.5 p-2">
           {routes.map((route, key) => {
             return (
-              <NavLink
-                key={key}
-                to={route.path}
-                className={({ isActive }) =>
-                  isActive
-                    ? cn(route.className, "bg-muted")
-                    : cn(
-                        route.className,
-                        "text-muted-foreground hover:bg-muted hover:text-foreground"
-                      )
-                }
-              >
-                <route.icon className="size-4" />
-                {route.title}
-              </NavLink>
+              <SheetClose>
+                <NavLink
+                  key={key}
+                  to={route.path}
+                  className={({ isActive }) =>
+                    isActive
+                      ? cn(route.className, "bg-muted")
+                      : cn(
+                          route.className,
+                          "text-muted-foreground hover:bg-muted hover:text-foreground"
+                        )
+                  }
+                >
+                  <route.icon className="size-4" />
+                  {route.title}
+                </NavLink>
+              </SheetClose>
             )
           })}
         </nav>
