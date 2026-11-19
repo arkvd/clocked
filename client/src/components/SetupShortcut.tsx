@@ -73,6 +73,49 @@ export default function ShortcutSetup({ token }: IToken) {
             </p>
           </div>
         </li>
+        <li className="flex items-start gap-4 rounded-xl border bg-card p-4">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-muted text-[13px] font-medium tabular-nums">
+            4
+          </span>
+          <div className="flex flex-1 flex-col gap-2">
+            <div className="flex flex-col gap-0.5">
+              <p className="text-[15px] font-medium">
+                Make it faster{" "}
+                <span className="font-normal text-muted-foreground">
+                  (optional)
+                </span>
+              </p>
+              <p className="text-[13px] text-muted-foreground">
+                Pick the way that works for you.
+              </p>
+            </div>
+            <ul className="flex flex-col gap-1.5 text-[13px] text-muted-foreground">
+              <li>
+                <span className="font-medium text-foreground">Back Tap:</span>{" "}
+                Settings → Accessibility → Touch → Back Tap. Choose Double or
+                Triple Tap, then choose the Shortcut.
+              </li>
+              <li>
+                <span className="font-medium text-foreground">
+                  Action button:
+                </span>{" "}
+                Settings → Action Button. Choose Shortcut, then choose it.
+              </li>
+              <li>
+                <span className="font-medium text-foreground">
+                  Control Center:
+                </span>{" "}
+                Open Control Center, tap +, then Add a Control → Shortcuts.
+              </li>
+              <li>
+                <span className="font-medium text-foreground">Automation:</span>{" "}
+                In Shortcuts, go to Automation → New → Arrive. Choose your
+                workplace, then choose this Shortcut. It runs when you get to
+                work.
+              </li>
+            </ul>
+          </div>
+        </li>
       </ol>
     </main>
   )
