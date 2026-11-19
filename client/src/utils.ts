@@ -1,5 +1,6 @@
 import { toast } from "sonner"
 import type { HTTPRequestType } from "./types"
+import { endOfMonth, format } from "date-fns"
 
 export function formatDate(date: string) {
   const options: Intl.DateTimeFormatOptions = {
@@ -93,4 +94,12 @@ export async function copyTextToClipboard(text: string): Promise<void> {
     toast.error("Failed to copy token")
     console.error(error)
   }
+}
+
+export const formatPeriod = (currentPeriod: string) => {
+  const [year, month, half] = currentPeriod.split("-").map(Number)
+  const start = new Date(year, month - 1, half === 1 ? 1 : 16)
+  const end = half === 1 ? new Date(year, month - 1, 15) : endOfMonth(start)
+
+  return `${format(start, "MMM d")} – ${format(end, "d")}, ${year}`
 }

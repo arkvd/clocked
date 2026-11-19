@@ -3,7 +3,7 @@ import PayPeriod from "@/components/PayPeriod"
 import EditShiftDialog from "@/components/EditShiftDialog"
 import type { Shift, Period, IError, IToken } from "@/types"
 import DisplayShifts from "@/components/DisplayShifts"
-import { authRequest, getPeriod } from "@/utils"
+import { authRequest, formatPeriod, getPeriod } from "@/utils"
 import { Button } from "./ui/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { toast } from "sonner"
@@ -168,7 +168,7 @@ export default function Dashboard({ token }: IToken) {
           </Button>
           <div className="flex flex-col items-center">
             <span className="text-[15px] font-medium tabular-nums">
-              {currentPeriod}
+              {formatPeriod(currentPeriod ?? "")}
             </span>
           </div>
           <Button
