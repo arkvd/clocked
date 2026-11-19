@@ -1,10 +1,7 @@
 import { authRequest } from "@/utils"
 import { useEffect, useState } from "react"
 import { Button } from "./ui/button"
-
-interface ApprovalsProps {
-  token: string
-}
+import type { IToken } from "@/types"
 
 interface IApproval {
   id: number
@@ -13,7 +10,7 @@ interface IApproval {
   is_approved: boolean
 }
 
-export default function Approvals({ token }: ApprovalsProps) {
+export default function Approvals({ token }: IToken) {
   const [pendingApprovals, setPendingApprovals] = useState<IApproval[] | null>(
     null
   )

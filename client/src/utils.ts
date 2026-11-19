@@ -1,3 +1,4 @@
+import { toast } from "sonner"
 import type { HTTPRequestType } from "./types"
 
 export function formatDate(date: string) {
@@ -82,4 +83,14 @@ export const decodePayload = (token: string): IPayload => {
   const base64Url = token.split(".")[1]
   const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/")
   return JSON.parse(window.atob(base64))
+}
+
+export async function copyTextToClipboard(text: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text)
+    toast.success("Token copied to clipboard")
+  } catch (error) {
+    toast.error("Failed to copy token")
+    console.error(error)
+  }
 }

@@ -4,6 +4,7 @@ import {
   CalendarClock,
   UserCheck,
   type LucideIcon,
+  Smartphone,
 } from "lucide-react"
 import {
   Sheet,
@@ -37,6 +38,13 @@ export default function Sidebar() {
       className:
         "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium text-foreground",
       icon: UserCheck,
+    },
+    {
+      path: "/setup-shortcut",
+      title: "Set Up Shorcut",
+      className:
+        "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium text-foreground",
+      icon: Smartphone,
     },
   ]
   return (

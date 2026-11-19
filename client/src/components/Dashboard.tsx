@@ -1,18 +1,14 @@
 import React, { useState, useEffect } from "react"
 import PayPeriod from "@/components/PayPeriod"
 import EditShiftDialog from "@/components/EditShiftDialog"
-import type { Shift, Period, IError } from "@/types"
+import type { Shift, Period, IError, IToken } from "@/types"
 import DisplayShifts from "@/components/DisplayShifts"
 import { authRequest, getPeriod } from "@/utils"
 import { Button } from "./ui/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { toast } from "sonner"
 
-interface DashboardProps {
-  token: string
-}
-
-export default function Dashboard({ token }: DashboardProps) {
+export default function Dashboard({ token }: IToken) {
   const [shifts, setShifts] = useState<Shift[] | null>(null)
   const [sum, setSum] = useState<number | null>(null)
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false)

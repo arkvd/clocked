@@ -5,6 +5,7 @@ import { Navigate, Route, Routes } from "react-router"
 import Approvals from "./components/Approvals.tsx"
 import Layout from "./components/Layout.tsx"
 import { SignupForm } from "./components/signup-form.tsx"
+import ShortcutSetup from "./components/SetupShortcut.tsx"
 
 export function App() {
   const storedToken = localStorage.getItem("token")
@@ -21,6 +22,10 @@ export function App() {
       <Routes>
         <Route path="/" element={<Dashboard token={token} />} />
         <Route path="/approvals" element={<Approvals token={token} />} />
+        <Route
+          path="/setup-shortcut"
+          element={<ShortcutSetup token={token} />}
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </Layout>
