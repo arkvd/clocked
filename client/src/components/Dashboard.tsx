@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react"
+import React, { useState } from "react"
 import PayPeriod from "@/components/PayPeriod"
 import EditShiftDialog from "@/components/EditShiftDialog"
 import type { Shift, Period, IError, IToken } from "@/types"
@@ -7,10 +7,10 @@ import { authRequest, formatPeriod, getPeriod } from "@/utils"
 import { Button } from "./ui/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { toast } from "sonner"
+import { useQuery, useQueryClient } from "@tanstack/react-query"
 
 export default function Dashboard({ token }: IToken) {
-  const [shifts, setShifts] = useState<Shift[] | null>(null)
-  const [sum, setSum] = useState<number | null>(null)
+  const queryClient = useQueryClient()
   const [isDialogOpen, setIsDialogOpen] = useState<boolean>(false)
   const [selectedItem, setSelectedItem] = useState<Shift | null>(null)
   const [periodKeys, setPeriodKeys] = useState<string[]>([])
@@ -27,8 +27,8 @@ export default function Dashboard({ token }: IToken) {
       throw new Error(`HTTP error! Status: ${response.status}`)
     }
     const data: Shift[] = await response.json()
-    setShifts(data)
     fetchAllShifts()
+    return data
   }
 
   const fetchPeriodSum = async () => {
@@ -40,7 +40,7 @@ export default function Dashboard({ token }: IToken) {
       throw new Error(`HTTP error! Status: ${response.status}`)
     }
     const data: Period = await response.json()
-    setSum(data.sum)
+    return data
   }
 
   const fetchAllShifts = async () => {
@@ -63,12 +63,6 @@ export default function Dashboard({ token }: IToken) {
     }
   }
 
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchShifts()
-    fetchPeriodSum()
-  }, [currentPeriod])
-
   const handleDelete = async (id: number) => {
     try {
       const response = await fetch(
@@ -80,13 +74,8 @@ export default function Dashboard({ token }: IToken) {
         toast.error(data.error?.message ?? "Couldn't delete the shift")
         return
       }
-      const removeShift = (id: number) => {
-        setShifts((prevShifts) =>
-          (prevShifts ?? []).filter((item) => item.id !== id)
-        )
-      }
-      removeShift(id)
-      fetchPeriodSum()
+      queryClient.invalidateQueries({ queryKey: ["shifts"] })
+      queryClient.invalidateQueries({ queryKey: ["sum"] })
       toast.success("Deleted the shift")
     } catch (error) {
       toast.error(`Couldn't reach the server. Try again.`)
@@ -127,8 +116,8 @@ export default function Dashboard({ token }: IToken) {
         return
       }
       setIsDialogOpen(false)
-      fetchShifts()
-      fetchPeriodSum()
+      queryClient.invalidateQueries({ queryKey: ["shifts"] })
+      queryClient.invalidateQueries({ queryKey: ["sum"] })
       toast.success("Shift updated.")
     } catch (error) {
       toast.error(`Couldn't reach the server. Try again.`)
@@ -150,8 +139,24 @@ export default function Dashboard({ token }: IToken) {
     }
   }
 
-  if (sum === null) return null
-  if (!shifts) return null
+  const shiftsQuery = useQuery({
+    queryKey: ["shifts", currentPeriod],
+    queryFn: fetchShifts,
+  })
+
+  const sumQuery = useQuery({
+    queryKey: ["sum", currentPeriod],
+    queryFn: fetchPeriodSum,
+  })
+
+  if (shiftsQuery.isPending || sumQuery.isPending) {
+    return <span>Loading...</span>
+  }
+
+  if (shiftsQuery.isError || sumQuery.isError) {
+    const error = shiftsQuery.error ?? sumQuery.error
+    return <span>Error: {error?.message}</span>
+  }
 
   return (
     <>
@@ -182,10 +187,14 @@ export default function Dashboard({ token }: IToken) {
           </Button>
         </div>
         <section className="sticky top-10 z-0 -mx-4 flex flex-row justify-between bg-background/80 px-4 py-6 backdrop-blur-xl">
-          <PayPeriod sum={sum} title="Current" key={sum} />
+          <PayPeriod
+            sum={sumQuery.data.sum}
+            title="Current"
+            key={sumQuery.data.sum}
+          />
         </section>
         <DisplayShifts
-          shifts={shifts}
+          shifts={shiftsQuery.data}
           handleSelectedItem={handleSelectedItem}
           setIsDialogOpen={setIsDialogOpen}
           handleDelete={handleDelete}
