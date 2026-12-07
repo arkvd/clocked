@@ -4,8 +4,6 @@ A full-stack shift tracker. Log a shift from your iPhone in one tap, and see you
 
 **Live:** [clocked.byarkive.tech](https://clocked.byarkive.tech)
 
-![Dashboard](media/dashboard.png) ![Edit a shift](media/edit.png) ![Set up Shortcut](media/setup.png)
-
 **Stack:** React · TypeScript · Vite · Tailwind · shadcn/ui · Node · Express 5 · PostgreSQL · Zod · JWT · bcrypt · Heroku · Apple Shortcuts
 
 ## Highlights
