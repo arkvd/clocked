@@ -6,20 +6,24 @@ import { authRequest } from "./utils.ts";
 const token = process.env.TOKEN;
 const server = new McpServer({ name: "clocked-mcp", version: "1.0.0" });
 
-interface IError {
+interface IData {
   message: string;
-  token?: string;
   error?: {
     message: string;
   };
 }
+
+let errorMsg: string;
 
 async function createShift(
   date: string | undefined,
   type: string,
   hours: number,
 ) {
-  if (!token) return;
+  if (!token) {
+    errorMsg = "Token wasn't found. Please log in again.";
+    return;
+  }
   const body = {
     shiftDate: date,
     shiftType: type,
@@ -29,10 +33,11 @@ async function createShift(
     "http://localhost:3000/api/shifts",
     authRequest("POST", token, body),
   );
-  const data: IError = await response.json();
+  const data: IData = await response.json();
 
   if (!response.ok) {
     console.error(data.error?.message);
+    errorMsg = data.error?.message ?? "Couldn't create the shift";
     return;
   }
   return data;
@@ -48,7 +53,7 @@ server.registerTool(
     const result = await createShift(shiftDate, shiftType, shiftHours);
     if (!result) {
       return {
-        content: [{ type: "text", text: "Couldn't create the shift" }],
+        content: [{ type: "text", text: errorMsg }],
         isError: true,
       };
     }
