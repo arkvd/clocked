@@ -3,7 +3,12 @@ import PayPeriod from "@/components/PayPeriod"
 import EditShiftDialog from "@/components/EditShiftDialog"
 import type { Shift, Period, IError, IToken } from "@/types"
 import DisplayShifts from "@/components/DisplayShifts"
-import { authRequest, formatPeriod, getPeriod } from "@/utils"
+import {
+  authRequest,
+  formatPeriod,
+  getPeriod,
+  parseShiftDate,
+} from "@/utils"
 import { Button } from "./ui/button"
 import { ChevronLeft, ChevronRight } from "lucide-react"
 import { toast } from "sonner"
@@ -51,7 +56,7 @@ export default function Dashboard({ token }: IToken) {
     const data: Shift[] = await response.json()
     const shiftsByPeriod = new Map<string, string[]>()
     data.forEach((shift) => {
-      const period = getPeriod(new Date(shift.shift_date))
+      const period = getPeriod(parseShiftDate(shift.shift_date))
       if (!shiftsByPeriod.get(period)) shiftsByPeriod.set(period, [])
       shiftsByPeriod.get(period)?.push(shift.shift_date)
     })

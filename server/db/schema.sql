@@ -8,7 +8,7 @@ create table users(
 
 create table shifts(
   id bigint generated always as identity primary key,
-  shift_date timestamptz not null,
+  shift_date date not null,
   shift_type varchar(10) check (shift_type in ('fullDay', 'halfDay', 'customDay')) not null,
   shift_hours numeric(2,1) check (shift_hours between 0 and 8) not null,
   user_id bigint references users(id) not null

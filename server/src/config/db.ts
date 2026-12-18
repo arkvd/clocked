@@ -3,6 +3,8 @@ import { DATABASE } from "./env.js";
 
 pg.types.setTypeParser(pg.types.builtins.NUMERIC, (val) => parseFloat(val));
 pg.types.setTypeParser(pg.types.builtins.INT8, (val) => Number(val));
+// date (OID 1082) comes back as the plain "YYYY-MM-DD" string, not a JS Date
+pg.types.setTypeParser(pg.types.builtins.DATE, (val) => val);
 
 const { Pool } = pg;
 

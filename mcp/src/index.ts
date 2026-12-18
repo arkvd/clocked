@@ -14,8 +14,7 @@ server.registerTool(
     description:
       "Logs a work shift in Clocked for the signed-in user. " +
       "shiftDate is optional: leave it out to log the shift for today. " +
-      "For any other day, send an ISO datetime with the user's local UTC offset " +
-      "(e.g. 2026-12-14T00:00:00-05:00), never 'Z', or the shift can land on the wrong day. " +
+      "For any other day, send the calendar date as YYYY-MM-DD (e.g. 2026-12-14). " +
       "shiftType is one of fullDay, halfDay or customDay. " +
       "shiftHours is between 0 and 8, with at most one decimal (e.g. 7.5).",
     inputSchema: BaseShiftSchema,

@@ -3,7 +3,7 @@ import { z } from "zod";
 const MAX_SHIFT_HOURS = 8;
 
 export const BaseShiftSchema = z.object({
-  shiftDate: z.iso.datetime({ offset: true }).optional(),
+  shiftDate: z.iso.date().optional(),
   shiftType: z.enum(["fullDay", "halfDay", "customDay"]),
   shiftHours: z.coerce.number().positive().max(MAX_SHIFT_HOURS),
 });
@@ -13,7 +13,7 @@ export const IDSchema = z.object({
 });
 
 export const DateShiftSchema = BaseShiftSchema.extend({
-  shiftDate: z.iso.datetime({ offset: true }),
+  shiftDate: z.iso.date(),
 });
 
 export const RequestSchema = z.object({

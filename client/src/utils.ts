@@ -2,15 +2,20 @@ import { toast } from "sonner"
 import type { HTTPRequestType } from "./types"
 import { endOfMonth, format } from "date-fns"
 
+// "2026-12-15" -> local midnight on Dec 15. new Date("2026-12-15") would be UTC
+// midnight, which is Dec 14 evening in Toronto.
+export function parseShiftDate(date: string) {
+  const [year, month, day] = date.split("-").map(Number)
+  return new Date(year, month - 1, day)
+}
+
 export function formatDate(date: string) {
   const options: Intl.DateTimeFormatOptions = {
     weekday: "short",
     month: "short",
     day: "numeric",
   }
-  const dateString = date
-  const dateObject = new Date(dateString)
-  return dateObject.toLocaleDateString(undefined, options)
+  return parseShiftDate(date).toLocaleDateString(undefined, options)
 }
 
 export function getPeriod(date: Date) {

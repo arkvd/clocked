@@ -29,6 +29,7 @@ import { Button } from "@/components/ui/button"
 import { CalendarIcon } from "lucide-react"
 import type { Shift, ShiftType } from "@/types"
 import { shiftTypes } from "@/types"
+import { parseShiftDate } from "@/utils"
 
 interface EditShiftDialogProps {
   isDialogOpen: boolean
@@ -72,7 +73,7 @@ export default function EditShiftDialog({
                 >
                   <CalendarIcon />
                   {selectedItem?.shift_date ? (
-                    format(selectedItem?.shift_date, "PPP")
+                    format(parseShiftDate(selectedItem?.shift_date), "PPP")
                   ) : (
                     <span>Pick a date</span>
                   )}
@@ -80,15 +81,15 @@ export default function EditShiftDialog({
                 <PopoverContent className="w-auto p-0">
                   <Calendar
                     mode="single"
-                    selected={new Date(selectedItem?.shift_date || "")}
-                    defaultMonth={new Date(selectedItem?.shift_date || "")}
+                    selected={parseShiftDate(selectedItem?.shift_date || "")}
+                    defaultMonth={parseShiftDate(selectedItem?.shift_date || "")}
                     onSelect={(newDate) => {
                       if (!newDate) return
                       setSelectedItem((prev) =>
                         prev
                           ? {
                               ...prev,
-                              shift_date: new Date(newDate).toISOString(),
+                              shift_date: format(newDate, "yyyy-MM-dd"),
                             }
                           : prev
                       )
